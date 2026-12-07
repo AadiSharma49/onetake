@@ -40,3 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .neon
+
+# python (worker/)
+worker/.venv/
+worker/__pycache__/
+**/__pycache__/
+*.pyc
