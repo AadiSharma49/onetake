@@ -8,6 +8,7 @@ import { DevicePicker } from "./device-picker";
 import { CountdownOverlay, RecordingControls } from "./recording-controls";
 import { LiveTranscript } from "./live-transcript";
 import { PointsTracker } from "./points-tracker";
+import { RenderPanel } from "@/components/render/render-panel";
 
 export function Recorder({
   projectId,
@@ -93,7 +94,7 @@ export function Recorder({
   }
 
   if (recorder.phase === "stopped") {
-    return <p className="text-sm text-zinc-600 dark:text-zinc-400">Recording saved.</p>;
+    return <RenderPanel projectId={projectId} />;
   }
 
   // idle
