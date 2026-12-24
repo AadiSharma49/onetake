@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { Reveal } from "@/components/motion/reveal";
+import { ScreenRecordMockup } from "@/components/marketing/screen-record-mockup";
 
 const FEATURES = [
   {
@@ -93,28 +94,32 @@ async function FinalCTA() {
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col bg-zinc-50 dark:bg-black">
-      {/* Hero — left-aligned, not centered. A symmetric centered hero is the
-          single most recognizable "generic template" tell. */}
-      <section className="mx-auto w-full max-w-5xl px-6 py-20 sm:py-28">
-        <div className="mb-6 inline-flex items-center gap-2 text-xs font-medium tracking-wide text-accent uppercase">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-          </span>
-          Recording, guaranteed to fit
+      {/* Hero — left-aligned text, not centered. A symmetric centered hero is
+          the single most recognizable "generic template" tell. The mockup
+          sits beside it on larger screens as the hero's visual backdrop. */}
+      <section className="mx-auto grid w-full max-w-5xl gap-12 px-6 py-20 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div>
+          <div className="mb-6 inline-flex items-center gap-2 text-xs font-medium tracking-wide text-accent uppercase">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+            </span>
+            Recording, guaranteed to fit
+          </div>
+          <h1 className="max-w-2xl text-5xl font-semibold tracking-tight text-balance text-black sm:text-7xl dark:text-zinc-50">
+            One perfect take,{" "}
+            <span className="text-accent">guaranteed.</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg text-zinc-600 dark:text-zinc-400">
+            Tell OneTake what your video must cover and how long it can be. It
+            tracks your points while you record, patches anything you missed,
+            and fits it to the limit.
+          </p>
+          <Suspense fallback={<div className="mt-10 h-12" />}>
+            <HeroCTA />
+          </Suspense>
         </div>
-        <h1 className="max-w-2xl text-5xl font-semibold tracking-tight text-balance text-black sm:text-7xl dark:text-zinc-50">
-          One perfect take,{" "}
-          <span className="text-accent">guaranteed.</span>
-        </h1>
-        <p className="mt-6 max-w-lg text-lg text-zinc-600 dark:text-zinc-400">
-          Tell OneTake what your video must cover and how long it can be. It
-          tracks your points while you record, patches anything you missed,
-          and fits it to the limit.
-        </p>
-        <Suspense fallback={<div className="mt-10 h-12" />}>
-          <HeroCTA />
-        </Suspense>
+        <ScreenRecordMockup />
       </section>
 
       {/* Problem framing */}
