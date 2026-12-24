@@ -55,3 +55,29 @@ def save_transcript(recording_id: str, transcript_json: dict) -> None:
                 (json.dumps(transcript_json), recording_id),
             )
         conn.commit()
+
+
+def set_render_status(render_id: str, status: str) -> None:
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE "Render" SET status = %s, "updatedAt" = now() WHERE id = %s
+                """,
+                (status, render_id),
+            )
+        conn.commit()
+
+
+def save_render_output(render_id: str, output_key: str, srt_key: str) -> None:
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE "Render"
+                SET status = 'DONE', "outputUrl" = %s, "srtUrl" = %s, "updatedAt" = now()
+                WHERE id = %s
+                """,
+                (output_key, srt_key, render_id),
+            )
+        conn.commit()
