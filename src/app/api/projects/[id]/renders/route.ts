@@ -1,23 +1,11 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
-import { buildCutList, type Word } from "@/lib/render/cut-list";
+import { buildCutList } from "@/lib/render/cut-list";
 import { buildSrtEntries, formatSrt } from "@/lib/render/srt";
 import { locatePointSegments } from "@/lib/ai/locate-point-segments";
 import { enqueueRender } from "@/lib/queue/enqueue-render";
-
-// Groq's verbose_json (timestamp_granularities=["word"]) puts word timings
-// in a top-level "words" array - see worker/transcribe.py.
-function extractWords(transcriptJson: unknown): Word[] {
-  if (
-    transcriptJson &&
-    typeof transcriptJson === "object" &&
-    Array.isArray((transcriptJson as { words?: unknown }).words)
-  ) {
-    return (transcriptJson as { words: Word[] }).words;
-  }
-  return [];
-}
+import { extractWords } from "@/lib/transcript/extract-words";
 
 // Kicks off a v1 render: trims to the project's time limit while protecting
 // sentences that cover a required point, and queues the ffmpeg job.

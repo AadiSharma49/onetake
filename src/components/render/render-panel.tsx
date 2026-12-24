@@ -81,6 +81,11 @@ export function RenderPanel({ projectId }: { projectId: string }) {
         <button type="button" onClick={copyShareLink} className="text-accent underline">
           {copied ? "Link copied!" : "Copy share link"}
         </button>
+        {render.renderId && (
+          <a href={`/share/${render.renderId}/scorecard`} target="_blank" rel="noreferrer" className="text-accent underline">
+            View scorecard
+          </a>
+        )}
       </div>
     </div>
   );
