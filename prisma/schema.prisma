@@ -33,6 +33,10 @@ model Project {
   title            String
   timeLimitSeconds Int
   status           ProjectStatus @default(DRAFT)
+  // Optional script the teleprompter agent cues from while recording. Plain
+  // text, one beat/sentence per line - matched against the live transcript
+  // to figure out where the speaker is and what to show next on a pause.
+  script           String?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 

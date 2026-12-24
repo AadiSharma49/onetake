@@ -9,18 +9,27 @@ import { createSpeechController, isSpeechRecognitionSupported, type SpeechContro
 export function useLiveTranscript() {
   const [lines, setLines] = useState<string[]>([]);
   const [interimText, setInterimText] = useState("");
+  // Timestamp (ms, Date.now()) of the last final or interim result - lets
+  // callers (the teleprompter agent) detect a speaking pause without
+  // re-implementing their own listener on the speech controller.
+  const [lastActivityAt, setLastActivityAt] = useState<number | null>(null);
   const controllerRef = useRef<SpeechController | null>(null);
 
   const start = useCallback(() => {
     setLines([]);
     setInterimText("");
+    setLastActivityAt(null);
     controllerRef.current = createSpeechController({
       onFinalText: (text) => {
         if (!text) return;
         setLines((prev) => [...prev, text]);
         setInterimText("");
+        setLastActivityAt(Date.now());
       },
-      onInterimText: setInterimText,
+      onInterimText: (text) => {
+        setInterimText(text);
+        setLastActivityAt(Date.now());
+      },
     });
     controllerRef.current?.start();
   }, []);
@@ -43,6 +52,7 @@ export function useLiveTranscript() {
     isSupported: isSpeechRecognitionSupported(),
     lines,
     interimText,
+    lastActivityAt,
     start,
     stop,
   };

@@ -38,6 +38,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           projectId={project.id}
           timeLimitSeconds={project.timeLimitSeconds}
           initialPoints={project.points.map((p) => ({ id: p.id, text: p.text, covered: p.covered }))}
+          script={project.script}
         />
       </div>
     </main>

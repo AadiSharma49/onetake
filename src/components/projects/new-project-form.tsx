@@ -63,6 +63,22 @@ export function NewProjectForm() {
         </button>
       </div>
 
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="font-medium text-zinc-700 dark:text-zinc-300">
+          Script <span className="font-normal text-zinc-500">(optional)</span>
+        </span>
+        <span className="text-xs text-zinc-500">
+          One line per beat. If you pause mid-recording, OneTake cues the next
+          line on screen — it never ends up in the recorded video.
+        </span>
+        <textarea
+          name="script"
+          rows={6}
+          placeholder={"Welcome to my project walkthrough\nFirst I'll show you the login flow\n..."}
+          className="resize-y rounded-lg border border-black/[.08] bg-transparent px-3 py-2 text-sm outline-none focus:border-black/30 dark:border-white/[.145] dark:focus:border-white/30"
+        />
+      </label>
+
       <button
         type="submit"
         className="flex h-11 items-center justify-center rounded-full bg-accent text-sm font-medium text-accent-foreground transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"

@@ -1,27 +1,41 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRecorder } from "@/lib/recorder/useRecorder";
 import { useLiveTranscript } from "@/lib/recorder/useLiveTranscript";
 import { usePointsMatcher, type TrackedPoint } from "@/lib/recorder/usePointsMatcher";
+import { useTeleprompter } from "@/lib/teleprompter/useTeleprompter";
 import { DevicePicker } from "./device-picker";
 import { CountdownOverlay, RecordingControls } from "./recording-controls";
 import { LiveTranscript } from "./live-transcript";
 import { PointsTracker } from "./points-tracker";
+import { TeleprompterCue } from "./teleprompter-cue";
+import { ScriptEditor } from "./script-editor";
 import { RenderPanel } from "@/components/render/render-panel";
 
 export function Recorder({
   projectId,
   timeLimitSeconds,
   initialPoints,
+  script,
 }: {
   projectId: string;
   timeLimitSeconds: number;
   initialPoints: TrackedPoint[];
+  script?: string | null;
 }) {
   const recorder = useRecorder(projectId);
   const transcript = useLiveTranscript();
   const matcher = usePointsMatcher(projectId, initialPoints);
+  // Local so editing the script (ScriptEditor, below) takes effect for this
+  // session's teleprompter without a page reload.
+  const [scriptText, setScriptText] = useState(script ?? "");
+  const teleprompter = useTeleprompter(
+    scriptText,
+    recorder.phase === "recording",
+    transcript.lines,
+    transcript.lastActivityAt
+  );
 
   // Live transcript tracks the recorder's phase rather than being started
   // from the same click handler — phase is the one source of truth for
@@ -69,6 +83,11 @@ export function Recorder({
   if (recorder.phase === "recording") {
     return (
       <div className="flex flex-col gap-4">
+        <TeleprompterCue
+          text={teleprompter.cueText}
+          coveredCount={teleprompter.coveredCount}
+          totalLines={teleprompter.totalLines}
+        />
         {recorder.error && (
           <p className="rounded-xl border border-accent/40 bg-accent/5 p-3 text-sm text-accent">
             {recorder.error}
@@ -124,6 +143,7 @@ export function Recorder({
           </ul>
         </div>
       )}
+      <ScriptEditor projectId={projectId} script={scriptText} onSaved={setScriptText} />
       <button
         type="button"
         onClick={recorder.start}

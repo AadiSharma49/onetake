@@ -14,6 +14,7 @@ export async function createProject(formData: FormData) {
     .getAll("points")
     .map((p) => String(p).trim())
     .filter((p) => p.length > 0);
+  const scriptRaw = String(formData.get("script") ?? "").trim();
 
   if (!title || !Number.isFinite(timeLimitMinutes) || timeLimitMinutes <= 0) {
     throw new Error("Title and a valid time limit are required.");
@@ -24,6 +25,7 @@ export async function createProject(formData: FormData) {
       userId: user.id,
       title,
       timeLimitSeconds: Math.round(timeLimitMinutes * 60),
+      script: scriptRaw.length > 0 ? scriptRaw : null,
       points: {
         create: points.map((text, order) => ({ text, order })),
       },
