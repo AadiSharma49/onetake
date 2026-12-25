@@ -1,6 +1,10 @@
+import { getMicStream, pickAudioMimeType, stopStream } from "./media";
+
+const CHUNK_MS = 4000;
+
 export function isSpeechRecognitionSupported(): boolean {
   if (typeof window === "undefined") return false;
-  return !!(window.SpeechRecognition ?? window.webkitSpeechRecognition);
+  return !!(navigator.mediaDevices && window.MediaRecorder);
 }
 
 export interface SpeechController {
@@ -8,76 +12,70 @@ export interface SpeechController {
   stop: () => void;
 }
 
-// Wraps the browser's built-in SpeechRecognition for a running live
-// transcript. Chrome/Edge only — there's no Safari implementation, so
-// isSpeechRecognitionSupported() must be checked before calling this.
+// Streams short mic-audio chunks to our own /api/transcribe route (Groq's
+// hosted Whisper) for the on-screen live transcript. Replaced the browser's
+// built-in SpeechRecognition: that was Chrome/Edge-only, routinely lagged
+// or dropped mid-sentence, and had no Safari support at all.
 //
-// Note: this captures from the mic independently of our MediaRecorder-based
-// audio recording — the browser runs its own separate internal audio
-// pipeline for speech recognition. The two aren't related; this is only
-// for the on-screen live transcript, not the saved recording.
+// This captures from its own independent mic stream, separate from the
+// MediaRecorder-based audio track that's actually being saved - a
+// transcription hiccup here can never affect the saved recording.
 export function createSpeechController(params: {
   onFinalText: (text: string) => void;
   onInterimText: (text: string) => void;
 }): SpeechController | null {
   if (!isSpeechRecognitionSupported()) return null;
 
-  const SpeechRecognitionCtor = (window.SpeechRecognition ??
-    window.webkitSpeechRecognition) as typeof SpeechRecognition;
-  const recognition = new SpeechRecognitionCtor();
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.lang = "en-US";
+  let stream: MediaStream | null = null;
+  let recorder: MediaRecorder | null = null;
+  let stopped = false;
 
-  let shouldBeListening = false;
-
-  recognition.onresult = (event) => {
-    let interim = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const result = event.results[i];
-      const text = result[0]?.transcript ?? "";
-      if (result.isFinal) {
-        params.onFinalText(text.trim());
-      } else {
-        interim += text;
-      }
+  async function run() {
+    const micStream = await getMicStream();
+    if (stopped) {
+      stopStream(micStream);
+      return;
     }
-    params.onInterimText(interim.trim());
-  };
+    stream = micStream;
 
-  recognition.onerror = (event) => {
-    // "no-speech" and "aborted" are routine (a pause, or our own restart) —
-    // onend below retries those. Anything else, stop trying to recover.
-    if (event.error !== "no-speech" && event.error !== "aborted") {
-      shouldBeListening = false;
-    }
-  };
+    const mimeType = pickAudioMimeType();
+    const rec = new MediaRecorder(micStream, { mimeType });
+    recorder = rec;
 
-  recognition.onend = () => {
-    // The browser ends a session on its own after a period of silence even
-    // with continuous=true — restart so the transcript keeps running for
-    // the whole recording, not just until the first pause.
-    if (shouldBeListening) {
-      try {
-        recognition.start();
-      } catch {
-        // Already starting — ignore.
-      }
-    }
-  };
+    rec.addEventListener("dataavailable", (event) => {
+      if (stopped || event.data.size === 0) return;
+      params.onInterimText("…");
+
+      const formData = new FormData();
+      formData.append("audio", event.data, "chunk.webm");
+
+      fetch("/api/transcribe", { method: "POST", body: formData })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { text?: string } | null) => {
+          if (stopped) return;
+          params.onInterimText("");
+          const text = data?.text?.trim();
+          if (text) params.onFinalText(text);
+        })
+        .catch(() => {
+          if (!stopped) params.onInterimText("");
+        });
+    });
+
+    rec.start(CHUNK_MS);
+  }
 
   return {
     start: () => {
-      shouldBeListening = true;
-      try {
-        recognition.start();
-      } catch {
-        // Already running — ignore.
-      }
+      stopped = false;
+      run();
     },
     stop: () => {
-      shouldBeListening = false;
-      recognition.stop();
+      stopped = true;
+      recorder?.stop();
+      stopStream(stream);
+      recorder = null;
+      stream = null;
     },
   };
 }
