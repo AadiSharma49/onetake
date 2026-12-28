@@ -2,51 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { PersonBust } from "./illustrated-person";
 
 const LOOP_MS = 6000;
 const WAVE_BARS = [30, 60, 40, 80, 50, 35];
-
-// Illustrated (not photographic) presenter avatars - each preset below is a
-// different use case the product fits, so the "who's presenting" bubble
-// should look like a different person each time rather than one generic
-// "you" circle.
-function Avatar({ variant }: { variant: "founder" | "engineer" | "analyst" }) {
-  const palettes = {
-    founder: { skin: "#e8b48a", hair: "#2b2320", shirt: "#3457d5" },
-    engineer: { skin: "#f0c8a0", hair: "#1a1a1a", shirt: "#2e7d4f" },
-    analyst: { skin: "#c88a5e", hair: "#17120d", shirt: "#8a3ffc" },
-  } as const;
-  const { skin, hair, shirt } = palettes[variant];
-
-  return (
-    <svg viewBox="0 0 56 56" className="h-full w-full" aria-hidden>
-      <circle cx="28" cy="28" r="28" fill={shirt} opacity={0.15} />
-      {/* shoulders/shirt */}
-      <path d="M8 54c0-11 9-17 20-17s20 6 20 17z" fill={shirt} />
-      {variant === "analyst" && (
-        <rect x="14" y="36" width="28" height="4" rx="2" fill={shirt} opacity={0.6} />
-      )}
-      {/* neck */}
-      <rect x="23" y="28" width="10" height="10" fill={skin} />
-      {/* head */}
-      <circle cx="28" cy="20" r="12" fill={skin} />
-      {/* hair, shaped differently per persona */}
-      {variant === "founder" && (
-        <path d="M16 18a12 12 0 0 1 24 0c0-2-2-9-12-9s-12 7-12 9z" fill={hair} />
-      )}
-      {variant === "engineer" && (
-        <path d="M15 16a13 13 0 0 1 26 0c-3-3-8-2-13-2s-10-1-13 2z" fill={hair} />
-      )}
-      {variant === "analyst" && (
-        <>
-          <path d="M16 15a12 12 0 0 1 24 0v3c-3-4-8-5-12-5s-9 1-12 5z" fill={hair} />
-          <rect x="17" y="18" width="10" height="3" rx="1.5" fill="#1a1a1a" opacity={0.85} />
-          <rect x="29" y="18" width="10" height="3" rx="1.5" fill="#1a1a1a" opacity={0.85} />
-        </>
-      )}
-    </svg>
-  );
-}
 
 const PRESETS = [
   {
@@ -245,7 +204,7 @@ export function ScreenRecordMockup() {
             exit={{ opacity: 0 }}
             className="h-full w-full"
           >
-            <Avatar variant={preset.avatar} />
+            <PersonBust variant={preset.avatar} />
           </motion.div>
         </AnimatePresence>
       </div>
