@@ -1,15 +1,7 @@
+import { tokenize } from "@/lib/points/tokenize";
+
 const COVERAGE_THRESHOLD = 0.5;
 const LOOKAHEAD = 2;
-
-function tokenize(text: string): Set<string> {
-  return new Set(
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, "")
-      .split(/\s+/)
-      .filter(Boolean)
-  );
-}
 
 // Given everything spoken so far and the furthest script line already known
 // to be covered (fromIndex, -1 if none yet), looks a little further ahead to

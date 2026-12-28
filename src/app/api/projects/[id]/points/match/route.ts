@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
-import { matchCoveredPoints } from "@/lib/ai/match-points";
+import { matchCoveredPoints } from "@/lib/points/match-points-locally";
 
 // Called periodically (debounced client-side) while recording, with the
 // transcript accumulated so far. Only checks points not already covered.
@@ -28,18 +28,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ coveredPointIds: [] });
   }
 
-  let coveredPointIds: string[];
-  try {
-    coveredPointIds = await matchCoveredPoints(
-      transcript,
-      unmetPoints.map((p) => ({ id: p.id, text: p.text }))
-    );
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Matching failed" },
-      { status: 502 }
-    );
-  }
+  const coveredPointIds = matchCoveredPoints(
+    transcript,
+    unmetPoints.map((p) => ({ id: p.id, text: p.text }))
+  );
 
   if (coveredPointIds.length > 0) {
     await prisma.point.updateMany({

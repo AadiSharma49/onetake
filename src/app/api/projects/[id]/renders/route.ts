@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
 import { buildCutList } from "@/lib/render/cut-list";
 import { buildSrtEntries, formatSrt } from "@/lib/render/srt";
-import { locatePointSegments } from "@/lib/ai/locate-point-segments";
+import { locatePointSegments } from "@/lib/points/locate-point-segments-locally";
 import { enqueueRender } from "@/lib/queue/enqueue-render";
 import { extractWords } from "@/lib/transcript/extract-words";
 
@@ -43,7 +43,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const coveredPoints = project.points
     .filter((p) => p.covered)
     .map((p) => ({ id: p.id, text: p.text }));
-  const protectedSegments = await locatePointSegments(words, coveredPoints);
+  const protectedSegments = locatePointSegments(words, coveredPoints);
 
   const { keepRanges } = buildCutList(words, protectedSegments, project.timeLimitSeconds);
   const srt = formatSrt(buildSrtEntries(words, keepRanges));

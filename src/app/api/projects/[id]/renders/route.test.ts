@@ -4,12 +4,12 @@ vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/db/prisma", () => ({
   prisma: { project: { findUnique: vi.fn() }, render: { create: vi.fn() } },
 }));
-vi.mock("@/lib/ai/locate-point-segments", () => ({ locatePointSegments: vi.fn() }));
+vi.mock("@/lib/points/locate-point-segments-locally", () => ({ locatePointSegments: vi.fn() }));
 vi.mock("@/lib/queue/enqueue-render", () => ({ enqueueRender: vi.fn() }));
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
-import { locatePointSegments } from "@/lib/ai/locate-point-segments";
+import { locatePointSegments } from "@/lib/points/locate-point-segments-locally";
 import { enqueueRender } from "@/lib/queue/enqueue-render";
 import { POST } from "./route";
 
@@ -54,7 +54,7 @@ function baseProject(overrides: Partial<Record<string, unknown>> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(locatePointSegments).mockResolvedValue([]);
+  vi.mocked(locatePointSegments).mockReturnValue([]);
 });
 
 describe("POST /api/projects/[id]/renders", () => {
