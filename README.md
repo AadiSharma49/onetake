@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OneTake
 
-## Getting Started
+Record a video against a checklist of points and a hard time limit.
+OneTake tracks what you've said while you record, patches anything you
+missed without a full re-record, and automatically fits the result to the
+limit — so an imperfect, natural take still produces a correct, on-time
+video.
 
-First, run the development server:
+For the full architecture, why it's built this way, and how every piece
+works end to end, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
+## Running it locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You'll need a
+`.env.local` with Clerk, Neon Postgres, Neon Object Storage, Groq, Gemini,
+and Upstash Redis credentials — see `.env.local`'s existing keys and
+`worker/.env.example` for the worker's side.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The render/transcription worker (`worker/`) is a separate Python process —
+see `worker/README`-equivalent notes in `ARCHITECTURE.md` §11 for how it's
+deployed, or run it locally with `python worker.py` against the same Redis
+and database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run test       # Vitest, Next.js app
+cd worker && pytest  # Python worker
+```
