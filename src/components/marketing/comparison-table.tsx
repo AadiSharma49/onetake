@@ -15,13 +15,13 @@ const ROWS: { feature: string; onetake: string; others: string }[] = [
     others: "Start the whole take over",
   },
   {
-    feature: "Voice-named highlight",
-    onetake: "Say \u201cshow this useEffect\u201d \u2014 it zooms in",
-    others: "Manual click-to-zoom, if supported at all",
+    feature: "Point & script matching",
+    onetake: "Runs on-device \u2014 no transcript sent to a third-party AI",
+    others: "Either no concept of this, or calls an external AI every time",
   },
   {
     feature: "Script + teleprompter",
-    onetake: "Cues your next line only when you pause",
+    onetake: "Full script panel, plus a next-line cue only when you pause",
     others: "Either no teleprompter, or always-on text overlay",
   },
   {

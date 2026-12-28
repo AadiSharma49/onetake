@@ -10,7 +10,9 @@ import { CountdownOverlay, RecordingControls } from "./recording-controls";
 import { LiveTranscript } from "./live-transcript";
 import { PointsTracker } from "./points-tracker";
 import { TeleprompterCue } from "./teleprompter-cue";
+import { ScriptPanel } from "./script-panel";
 import { ScriptEditor } from "./script-editor";
+import { CameraBubble } from "./camera-bubble";
 import { RenderPanel } from "@/components/render/render-panel";
 
 export function Recorder({
@@ -83,6 +85,7 @@ export function Recorder({
   if (recorder.phase === "recording") {
     return (
       <div className="flex flex-col gap-4">
+        <CameraBubble stream={recorder.liveCameraStream} />
         <TeleprompterCue
           text={teleprompter.cueText}
           coveredCount={teleprompter.coveredCount}
@@ -99,6 +102,9 @@ export function Recorder({
           elapsedMs={recorder.elapsedMs}
           timeLimitSeconds={timeLimitSeconds}
         />
+        {teleprompter.hasScript && (
+          <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
+        )}
         <LiveTranscript
           lines={transcript.lines}
           interimText={transcript.interimText}

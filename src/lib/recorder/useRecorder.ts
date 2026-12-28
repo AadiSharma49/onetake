@@ -66,6 +66,12 @@ export function useRecorder(projectId: string) {
   const [micLevel, setMicLevel] = useState(0);
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  // The actual camera track being recorded, once recording starts - distinct
+  // from previewStream (the pre-record device-check stream, which stops
+  // existing the moment start() acquires fresh tracks). This is what the
+  // live camera bubble renders during the "recording" phase; it's a
+  // preview of the same track already being captured, not a separate feed.
+  const [liveCameraStream, setLiveCameraStream] = useState<MediaStream | null>(null);
 
   const tracksRef = useRef<TrackController[]>([]);
   const screenStreamRef = useRef<MediaStream | null>(null);
@@ -222,6 +228,7 @@ export function useRecorder(projectId: string) {
     for (const track of tracksRef.current) stopStream(track.stream);
     tracksRef.current = [];
     screenStreamRef.current = null;
+    setLiveCameraStream(null);
 
     setPhase("stopped");
   }, [phase, projectId]);
@@ -294,6 +301,7 @@ export function useRecorder(projectId: string) {
       const camera = cameraOff ? null : await getCameraStream(selectedCameraId ?? undefined);
       const mic = await getMicStream(selectedMicId ?? undefined);
       stopMicMeter();
+      setLiveCameraStream(camera);
 
       const videoMimeType = pickVideoMimeType();
       const audioMimeType = pickAudioMimeType();
@@ -321,6 +329,7 @@ export function useRecorder(projectId: string) {
       setPhase("recording");
     } catch (err) {
       stopStream(screenStreamRef.current);
+      setLiveCameraStream(null);
       setError(friendlyErrorMessage(err));
       setPhase("error");
     }
@@ -350,6 +359,7 @@ export function useRecorder(projectId: string) {
     cameraOff,
     setCameraOff,
     previewStream,
+    liveCameraStream,
     micLevel,
     countdownValue,
     elapsedMs,

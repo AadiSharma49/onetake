@@ -23,9 +23,9 @@ const FEATURES = [
       "Forgot something? Record just that part. OneTake splices it in and re-fits the whole video to your limit.",
   },
   {
-    title: "Voice-named highlight",
+    title: "On-device point & script matching",
     description:
-      'Say "look at this useEffect" and OneTake finds it on screen and zooms in. Other tools only react to clicks.',
+      "Tracking what you've said and cueing your script runs on a matching algorithm built into the app — no transcript ever gets sent to a third-party AI to figure that part out.",
   },
 ];
 

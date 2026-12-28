@@ -81,5 +81,7 @@ export function useTeleprompter(
     cueText: showCue ? nextLine : null,
     coveredCount: matchedIndex + 1,
     totalLines: scriptLines.length,
+    scriptLines,
+    matchedIndex,
   };
 }
