@@ -1,9 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NewProjectForm } from "@/components/projects/new-project-form";
 
-// Entirely private — same reasoning as the record page.
-export const instant = false;
-
 export default async function NewProjectPage() {
   await auth.protect();
 

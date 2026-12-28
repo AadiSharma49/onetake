@@ -4,11 +4,6 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
 import { Recorder } from "@/components/recorder/recorder";
 
-// Entirely private/per-session — there's no static shell worth separating
-// out via Suspense (even the heading is the signed-in user's own project
-// title), so this opts out of prerendering outright rather than streaming.
-export const instant = false;
-
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   await auth.protect(); // redirects to sign-in if signed out
 

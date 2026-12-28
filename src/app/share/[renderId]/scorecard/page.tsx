@@ -5,8 +5,6 @@ import { CopyScorecardLink } from "@/components/scorecard/copy-scorecard-link";
 // Public, unauthenticated by design - same model as /share/[renderId]. Only
 // exposes the project title and derived stats, never ownership or raw
 // recordings.
-export const instant = false;
-
 export default async function ScorecardPage({
   params,
 }: {

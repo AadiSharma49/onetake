@@ -7,8 +7,6 @@ const DOWNLOAD_URL_EXPIRES_IN = 3600;
 // Public, unauthenticated by design - this is the link people share. Only
 // exposes the project title and the finished output, never project
 // ownership, points, or raw recordings.
-export const instant = false;
-
 export default async function SharedRenderPage({
   params,
 }: {

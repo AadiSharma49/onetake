@@ -3,9 +3,6 @@ import { auth } from "@clerk/nextjs/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
 
-// Entirely private — same reasoning as the record page.
-export const instant = false;
-
 export default async function DashboardPage() {
   await auth.protect();
 

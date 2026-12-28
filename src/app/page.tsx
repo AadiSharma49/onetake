@@ -34,9 +34,8 @@ const STEPS = [
   { title: "Get your one take", description: "Download a clean video that hits your limit, every time." },
 ];
 
-// Reads the session (cookies), so it can't be part of the static shell —
-// streams in behind its own <Suspense> boundary instead. See
-// https://nextjs.org/docs/app/guides/authentication-with-cache-components
+// Reads the session (cookies), so it's kept out of the static parts of the
+// page and streamed in behind its own <Suspense> boundary instead.
 async function HeroCTA() {
   const { userId } = await auth();
 
