@@ -3,6 +3,8 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { Reveal } from "@/components/motion/reveal";
 import { ScreenRecordMockup } from "@/components/marketing/screen-record-mockup";
+import { PersonaStories } from "@/components/marketing/persona-stories";
+import { ComparisonTable } from "@/components/marketing/comparison-table";
 
 const FEATURES = [
   {
@@ -156,6 +158,23 @@ export default function Home() {
         </div>
       </section>
 
+      {/* It's not built for one kind of video - walk through a few concrete
+          people actually sitting down and using it. */}
+      <section className="border-t border-black/[.08] bg-white px-6 py-20 dark:border-white/[.145] dark:bg-[#0a0a0a]">
+        <div className="mx-auto max-w-5xl">
+          <Reveal>
+            <h2 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl dark:text-zinc-50">
+              Who actually sits down and uses this
+            </h2>
+            <p className="mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">
+              Same product, three very different &quot;I have to send a video
+              by today&quot; moments.
+            </p>
+          </Reveal>
+          <PersonaStories />
+        </div>
+      </section>
+
       {/* USP features */}
       <section className="border-t border-black/[.08] bg-white px-6 py-20 dark:border-white/[.145] dark:bg-[#0a0a0a]">
         <div className="mx-auto max-w-5xl">
@@ -180,6 +199,9 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+          <Reveal delay={0.1}>
+            <ComparisonTable />
+          </Reveal>
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const LOOP_MS = 6000;
+const WAVE_BARS = [30, 60, 40, 80, 50, 35];
 
 // Illustrated (not photographic) presenter avatars - each preset below is a
 // different use case the product fits, so the "who's presenting" bubble
@@ -161,7 +162,16 @@ export function ScreenRecordMockup() {
       };
 
   return (
-    <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl border border-black/[.08] bg-white shadow-xl shadow-black/5 dark:border-white/[.145] dark:bg-[#0a0a0a]">
+    <div className="relative mx-auto aspect-[4/3] w-full max-w-md">
+      {/* Ambient glow behind the frame - reads as "this is live", not a
+          static screenshot. */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-accent/20 blur-3xl"
+        animate={reduceMotion ? { opacity: 0.25 } : { opacity: [0.15, 0.3, 0.15] }}
+        transition={reduceMotion ? undefined : { duration: 3, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <div className="relative h-full overflow-hidden rounded-2xl border border-black/[.08] bg-white shadow-xl shadow-black/5 dark:border-white/[.145] dark:bg-[#0a0a0a]">
       <div className="flex items-center gap-2 border-b border-black/[.08] px-4 py-3 dark:border-white/[.145]">
         <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
         <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
@@ -184,6 +194,21 @@ export function ScreenRecordMockup() {
             transition={reduceMotion ? undefined : { duration: 1.4, repeat: Infinity }}
           />
           <span className="text-[10px] font-medium text-accent">REC</span>
+          {/* Mic waveform - sells "live" harder than a static REC dot alone */}
+          <div className="ml-1 flex h-3 items-end gap-[1.5px]" aria-hidden>
+            {WAVE_BARS.map((base, i) => (
+              <motion.span
+                key={i}
+                className="w-[2px] rounded-full bg-accent/70"
+                animate={reduceMotion ? { height: "40%" } : { height: [`${base}%`, "100%", `${base}%`] }}
+                transition={
+                  reduceMotion
+                    ? undefined
+                    : { duration: 0.6 + (i % 3) * 0.15, repeat: Infinity, delay: i * 0.08, ease: "easeInOut" }
+                }
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -223,6 +248,7 @@ export function ScreenRecordMockup() {
             <Avatar variant={preset.avatar} />
           </motion.div>
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );
