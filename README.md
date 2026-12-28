@@ -7,7 +7,8 @@ limit — so an imperfect, natural take still produces a correct, on-time
 video.
 
 For the full architecture, why it's built this way, and how every piece
-works end to end, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+works end to end, see `ARCHITECTURE.md` (kept local, not committed to this
+repo).
 
 ## Running it locally
 
