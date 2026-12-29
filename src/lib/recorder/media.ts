@@ -26,7 +26,14 @@ export async function getScreenStream(): Promise<MediaStream> {
   }
   // audio: true requests tab/system audio where the OS picker offers it —
   // the user can decline it in the picker without recording failing.
-  return navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+  // selfBrowserSurface: "exclude" (Chrome/Edge) removes this very tab from
+  // the share picker entirely - it's no longer possible to accidentally
+  // pick OneTake's own recording controls as "the screen to share."
+  return navigator.mediaDevices.getDisplayMedia({
+    video: true,
+    audio: true,
+    selfBrowserSurface: "exclude",
+  } as DisplayMediaStreamOptions);
 }
 
 export async function getCameraStream(deviceId?: string): Promise<MediaStream> {

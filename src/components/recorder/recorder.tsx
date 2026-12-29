@@ -88,60 +88,72 @@ export function Recorder({
   }
 
   if (recorder.phase === "recording") {
+    // Only one surface shows the overlay at a time. Once the floating
+    // window is open, this tab renders nothing from the recording overlay
+    // at all - not even the Stop button - so there's no duplicate copy of
+    // it left sitting in OneTake's own page for a screen/window share to
+    // pick up. The in-page version is the fallback for when the float
+    // window can't exist (unsupported browser) or got closed.
+    const pipActive = Boolean(pip.pipWindow);
+
     return (
       // "dark" forces the studio look regardless of the site's own
       // light/dark setting - a recording HUD benefits from one consistent
       // look, not whatever theme a visitor happened to have picked.
       <div className="dark fixed inset-0 z-30 overflow-y-auto bg-gradient-to-b from-zinc-950 to-black">
-        <CameraBubble stream={recorder.liveCameraStream} />
-        <TeleprompterCue
-          text={teleprompter.cueText}
-          coveredCount={teleprompter.coveredCount}
-          totalLines={teleprompter.totalLines}
-        />
-        <RecordingHud
-          elapsedMs={recorder.elapsedMs}
-          onStop={recorder.stop}
-          onPopOut={pip.isSupported && !pip.pipWindow ? pip.openPip : undefined}
-        />
-        {pip.pipWindow &&
+        {pipActive && pip.pipWindow ? (
           createPortal(
             <RecordingPipContent
               stream={recorder.liveCameraStream}
               elapsedMs={recorder.elapsedMs}
               scriptLines={teleprompter.scriptLines}
               matchedIndex={teleprompter.matchedIndex}
+              onStop={recorder.stop}
             />,
             pip.pipWindow.document.body
-          )}
-
-        <div className="mx-auto flex w-full max-w-xs flex-col gap-3 px-6 pb-32 pt-8 sm:fixed sm:left-6 sm:top-8 sm:mx-0 sm:pb-6">
-          {!pip.isSupported && (
-            <p className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 text-xs text-zinc-400 shadow-lg shadow-black/40 backdrop-blur-xl">
-              Sharing a different tab or window hides this panel while you
-              present. Chrome/Edge can pop it into an always-on-top floating
-              window instead — this browser doesn&apos;t support that, so
-              keep this tab visible (e.g. a second monitor) if you need to
-              see it while recording.
-            </p>
-          )}
-          {recorder.error && (
-            <p className="rounded-3xl border border-accent/40 bg-accent/10 p-4 text-sm text-accent shadow-lg shadow-black/40 backdrop-blur-xl">
-              {recorder.error}
-            </p>
-          )}
-          <PointsTracker
-            points={matcher.points}
-            elapsedMs={recorder.elapsedMs}
-            timeLimitSeconds={timeLimitSeconds}
-          />
-          <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
-          <LiveTranscript
-            lines={transcript.lines}
-            interimText={transcript.interimText}
-            isSupported={transcript.isSupported}
-          />
-        </div>
+          )
+        ) : (
+          <>
+            <CameraBubble stream={recorder.liveCameraStream} />
+            <TeleprompterCue
+              text={teleprompter.cueText}
+              coveredCount={teleprompter.coveredCount}
+              totalLines={teleprompter.totalLines}
+            />
+            <RecordingHud
+              elapsedMs={recorder.elapsedMs}
+              onStop={recorder.stop}
+              onPopOut={pip.isSupported ? pip.openPip : undefined}
+            />
+            <div className="mx-auto flex w-full max-w-xs flex-col gap-3 px-6 pb-32 pt-8 sm:fixed sm:left-6 sm:top-8 sm:mx-0 sm:pb-6">
+              {!pip.isSupported && (
+                <p className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 text-xs text-zinc-400 shadow-lg shadow-black/40 backdrop-blur-xl">
+                  Sharing a different tab or window hides this panel while
+                  you present. Chrome/Edge can pop it into an always-on-top
+                  floating window instead — this browser doesn&apos;t
+                  support that, so keep this tab visible (e.g. a second
+                  monitor) if you need to see it while recording.
+                </p>
+              )}
+              <PointsTracker
+                points={matcher.points}
+                elapsedMs={recorder.elapsedMs}
+                timeLimitSeconds={timeLimitSeconds}
+              />
+              <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
+              <LiveTranscript
+                lines={transcript.lines}
+                interimText={transcript.interimText}
+                isSupported={transcript.isSupported}
+              />
+            </div>
+          </>
+        )}
+        {recorder.error && (
+          <p className="fixed inset-x-6 top-6 z-50 mx-auto max-w-sm rounded-3xl border border-accent/40 bg-accent/10 p-4 text-sm text-accent shadow-lg shadow-black/40 backdrop-blur-xl">
+            {recorder.error}
+          </p>
+        )}
       </div>
     );
   }

@@ -20,11 +20,13 @@ export function RecordingPipContent({
   elapsedMs,
   scriptLines,
   matchedIndex,
+  onStop,
 }: {
   stream: MediaStream | null;
   elapsedMs: number;
   scriptLines: string[];
   matchedIndex: number;
+  onStop: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const currentRef = useRef<HTMLParagraphElement>(null);
@@ -39,12 +41,21 @@ export function RecordingPipContent({
 
   return (
     <div className="flex h-screen w-screen flex-col gap-3 bg-gradient-to-b from-zinc-950 to-black p-3 text-white">
-      <div className="flex items-center justify-center gap-2 text-sm font-medium tabular-nums">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-        </span>
-        {formatElapsed(elapsedMs)}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm font-medium tabular-nums">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          {formatElapsed(elapsedMs)}
+        </div>
+        <button
+          type="button"
+          onClick={onStop}
+          className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground"
+        >
+          Stop
+        </button>
       </div>
 
       {stream && (
