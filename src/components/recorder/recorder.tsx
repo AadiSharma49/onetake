@@ -117,7 +117,7 @@ export function Recorder({
 
         <div className="mx-auto flex w-full max-w-xs flex-col gap-3 px-6 pb-32 pt-8 sm:fixed sm:left-6 sm:top-8 sm:mx-0 sm:pb-6">
           {!pip.isSupported && (
-            <p className="rounded-xl border border-white/10 bg-black/40 p-3 text-xs text-zinc-400">
+            <p className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 text-xs text-zinc-400 shadow-lg shadow-black/40 backdrop-blur-xl">
               Sharing a different tab or window hides this panel while you
               present. Chrome/Edge can pop it into an always-on-top floating
               window instead — this browser doesn&apos;t support that, so
@@ -126,7 +126,7 @@ export function Recorder({
             </p>
           )}
           {recorder.error && (
-            <p className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-accent">
+            <p className="rounded-3xl border border-accent/40 bg-accent/10 p-4 text-sm text-accent shadow-lg shadow-black/40 backdrop-blur-xl">
               {recorder.error}
             </p>
           )}
@@ -135,9 +135,7 @@ export function Recorder({
             elapsedMs={recorder.elapsedMs}
             timeLimitSeconds={timeLimitSeconds}
           />
-          {teleprompter.hasScript && (
-            <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
-          )}
+          <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
           <LiveTranscript
             lines={transcript.lines}
             interimText={transcript.interimText}
@@ -186,7 +184,15 @@ export function Recorder({
       <ScriptEditor projectId={projectId} script={scriptText} onSaved={setScriptText} />
       <button
         type="button"
-        onClick={recorder.start}
+        onClick={() => {
+          // Opened from this click, not from an effect once recording
+          // begins - Chrome only grants Document Picture-in-Picture a
+          // window when called directly from a live user gesture, and the
+          // countdown/permission prompts ahead burn through that window
+          // before "recording" phase is ever reached.
+          if (pip.isSupported) void pip.openPip();
+          recorder.start();
+        }}
         className="flex h-12 items-center justify-center rounded-full bg-accent text-sm font-medium text-accent-foreground transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
       >
         Start recording

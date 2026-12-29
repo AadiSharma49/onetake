@@ -36,8 +36,25 @@ export async function getCameraStream(deviceId?: string): Promise<MediaStream> {
 }
 
 export async function getMicStream(deviceId?: string): Promise<MediaStream> {
+  // Everything here is a real, native browser capability - not a
+  // third-party "noise removal AI" call. echoCancellation/noiseSuppression/
+  // autoGainControl are standard constraints; voiceIsolation is Chrome's
+  // on-device ML voice-isolation feature (suppresses other people/devices
+  // picked up by the mic, keeping the primary speaker) - only applied when
+  // the browser actually advertises support for it, since it's still
+  // Chrome-only and non-standard.
+  const supportsVoiceIsolation =
+    "getSupportedConstraints" in navigator.mediaDevices &&
+    "voiceIsolation" in navigator.mediaDevices.getSupportedConstraints();
+
   return navigator.mediaDevices.getUserMedia({
-    audio: deviceId ? { deviceId: { exact: deviceId } } : true,
+    audio: {
+      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+      ...(supportsVoiceIsolation ? ({ voiceIsolation: true } as MediaTrackConstraints) : {}),
+    },
   });
 }
 

@@ -62,7 +62,11 @@ export function RecordingPipContent({
         </div>
       )}
 
-      {scriptLines.length > 0 && (
+      {scriptLines.length === 0 ? (
+        <div className="flex-1 rounded-xl border border-white/10 bg-black/40 p-3 text-xs text-zinc-500">
+          You didn&apos;t add a script for this recording.
+        </div>
+      ) : (
         <div className="flex-1 overflow-y-auto rounded-xl border border-white/10 bg-black/40 p-3 text-xs leading-relaxed">
           {scriptLines.map((line, i) => {
             const isCurrent = i === matchedIndex + 1;

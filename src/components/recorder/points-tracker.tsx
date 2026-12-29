@@ -21,43 +21,56 @@ export function PointsTracker({
   const overLimit = remainingMs < 0;
   const progress = Math.min(elapsedMs / limitMs, 1);
 
+  const coveredCount = points.filter((p) => p.covered).length;
+
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/40 p-4 backdrop-blur">
-      <div className="flex items-center justify-between text-sm">
-        <span className="font-medium text-zinc-300">Time</span>
-        <span className={overLimit ? "font-medium text-accent" : "text-zinc-400"}>
-          {overLimit ? `${formatTime(-remainingMs)} over` : `${formatTime(remainingMs)} left`}
+    <div className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-lg shadow-black/40 backdrop-blur-xl">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          Time left
+        </span>
+        <span
+          className={`font-mono text-lg font-semibold tabular-nums ${overLimit ? "text-accent" : "text-white"}`}
+        >
+          {overLimit ? `+${formatTime(-remainingMs)}` : formatTime(remainingMs)}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+      <div className="h-2 overflow-hidden rounded-full bg-white/10">
         <div
-          className={`h-full transition-[width] duration-300 ${overLimit ? "bg-accent" : "bg-white"}`}
+          className={`h-full rounded-full transition-[width] duration-300 ${
+            overLimit ? "bg-accent" : "bg-gradient-to-r from-accent to-white"
+          }`}
           style={{ width: `${progress * 100}%` }}
         />
       </div>
 
       {points.length > 0 && (
-        <ul className="mt-2 flex flex-col gap-1.5">
-          {points.map((point) => (
-            <li
-              key={point.id}
-              className={`flex items-center gap-2 text-sm ${
-                point.covered ? "text-zinc-500 line-through" : "text-zinc-300"
-              }`}
-            >
-              <span
-                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] ${
-                  point.covered
-                    ? "border-accent bg-accent text-accent-foreground"
-                    : "border-white/30"
+        <div className="flex flex-col gap-2.5 border-t border-white/10 pt-3">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            Points {coveredCount}/{points.length}
+          </span>
+          <ul className="flex flex-col gap-2">
+            {points.map((point) => (
+              <li
+                key={point.id}
+                className={`flex items-start gap-2.5 text-sm transition-colors ${
+                  point.covered ? "text-zinc-500 line-through" : "text-zinc-200"
                 }`}
               >
-                {point.covered ? "✓" : ""}
-              </span>
-              {point.text}
-            </li>
-          ))}
-        </ul>
+                <span
+                  className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] transition-colors ${
+                    point.covered
+                      ? "bg-accent text-accent-foreground"
+                      : "border border-white/25 bg-white/5"
+                  }`}
+                >
+                  {point.covered ? "✓" : ""}
+                </span>
+                {point.text}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

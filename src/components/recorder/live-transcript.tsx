@@ -28,20 +28,22 @@ export function LiveTranscript({
   }
 
   return (
-    <div
-      ref={scrollRef}
-      className="max-h-40 overflow-y-auto rounded-2xl border border-white/10 bg-black/40 p-4 text-sm text-zinc-400 backdrop-blur"
-    >
-      {lines.length === 0 && !interimText ? (
-        <span className="text-zinc-400 dark:text-zinc-600">Listening…</span>
-      ) : (
-        <>
-          {lines.map((line, i) => (
-            <p key={i}>{line}</p>
-          ))}
-          {interimText && <p className="text-zinc-400 dark:text-zinc-600">{interimText}</p>}
-        </>
-      )}
+    <div className="flex flex-col gap-2 rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-lg shadow-black/40 backdrop-blur-xl">
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        Transcript
+      </span>
+      <div ref={scrollRef} className="max-h-40 overflow-y-auto text-sm text-zinc-400">
+        {lines.length === 0 && !interimText ? (
+          <span className="text-zinc-600">Listening…</span>
+        ) : (
+          <>
+            {lines.map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+            {interimText && <p className="text-zinc-600">{interimText}</p>}
+          </>
+        )}
+      </div>
     </div>
   );
 }
