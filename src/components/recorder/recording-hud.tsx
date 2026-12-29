@@ -10,7 +10,15 @@ function formatElapsed(ms: number): string {
 // Floating bottom-center control pill - the Loom/Zoom-style toolbar this
 // app was missing. Replaces the old full-width bordered box that pushed
 // down the rest of the page; this floats over the studio backdrop instead.
-export function RecordingHud({ elapsedMs, onStop }: { elapsedMs: number; onStop: () => void }) {
+export function RecordingHud({
+  elapsedMs,
+  onStop,
+  onPopOut,
+}: {
+  elapsedMs: number;
+  onStop: () => void;
+  onPopOut?: () => void;
+}) {
   return (
     <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-6">
       <div className="flex items-center gap-4 rounded-full border border-white/10 bg-black/80 py-2.5 pl-5 pr-2.5 shadow-2xl backdrop-blur-lg">
@@ -21,6 +29,16 @@ export function RecordingHud({ elapsedMs, onStop }: { elapsedMs: number; onStop:
           </span>
           {formatElapsed(elapsedMs)}
         </div>
+        {onPopOut && (
+          <button
+            type="button"
+            onClick={onPopOut}
+            className="rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            title="Keep your face and script visible while you present another tab or window"
+          >
+            Float on top ↗
+          </button>
+        )}
         <button
           type="button"
           onClick={onStop}

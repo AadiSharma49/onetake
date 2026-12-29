@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRecorder } from "@/lib/recorder/useRecorder";
 import { useLiveTranscript } from "@/lib/recorder/useLiveTranscript";
 import { usePointsMatcher, type TrackedPoint } from "@/lib/recorder/usePointsMatcher";
 import { useTeleprompter } from "@/lib/teleprompter/useTeleprompter";
+import { usePipWindow } from "@/lib/recorder/usePipWindow";
 import { DevicePicker } from "./device-picker";
 import { CountdownOverlay } from "./recording-controls";
 import { LiveTranscript } from "./live-transcript";
@@ -14,6 +16,7 @@ import { ScriptPanel } from "./script-panel";
 import { ScriptEditor } from "./script-editor";
 import { CameraBubble } from "./camera-bubble";
 import { RecordingHud } from "./recording-hud";
+import { RecordingPipContent } from "./recording-pip-content";
 import { RenderPanel } from "@/components/render/render-panel";
 
 export function Recorder({
@@ -30,6 +33,7 @@ export function Recorder({
   const recorder = useRecorder(projectId);
   const transcript = useLiveTranscript();
   const matcher = usePointsMatcher(projectId, initialPoints);
+  const pip = usePipWindow();
   // Local so editing the script (ScriptEditor, below) takes effect for this
   // session's teleprompter without a page reload.
   const [scriptText, setScriptText] = useState(script ?? "");
@@ -95,9 +99,32 @@ export function Recorder({
           coveredCount={teleprompter.coveredCount}
           totalLines={teleprompter.totalLines}
         />
-        <RecordingHud elapsedMs={recorder.elapsedMs} onStop={recorder.stop} />
+        <RecordingHud
+          elapsedMs={recorder.elapsedMs}
+          onStop={recorder.stop}
+          onPopOut={pip.isSupported && !pip.pipWindow ? pip.openPip : undefined}
+        />
+        {pip.pipWindow &&
+          createPortal(
+            <RecordingPipContent
+              stream={recorder.liveCameraStream}
+              elapsedMs={recorder.elapsedMs}
+              scriptLines={teleprompter.scriptLines}
+              matchedIndex={teleprompter.matchedIndex}
+            />,
+            pip.pipWindow.document.body
+          )}
 
         <div className="mx-auto flex w-full max-w-xs flex-col gap-3 px-6 pb-32 pt-8 sm:fixed sm:left-6 sm:top-8 sm:mx-0 sm:pb-6">
+          {!pip.isSupported && (
+            <p className="rounded-xl border border-white/10 bg-black/40 p-3 text-xs text-zinc-400">
+              Sharing a different tab or window hides this panel while you
+              present. Chrome/Edge can pop it into an always-on-top floating
+              window instead — this browser doesn&apos;t support that, so
+              keep this tab visible (e.g. a second monitor) if you need to
+              see it while recording.
+            </p>
+          )}
           {recorder.error && (
             <p className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-accent">
               {recorder.error}
