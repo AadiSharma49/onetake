@@ -28,7 +28,7 @@ def render_project(job: dict) -> None:
         mic_path = download_and_concatenate_raw(mic_recording["storage_key_prefix"], tmp, "mic.raw")
 
         combined_path = _combine_tracks(screen_path, camera_path, mic_path, tmp)
-        trimmed_path = _apply_keep_ranges(combined_path, job["keepRangesMs"], tmp)
+        trimmed_path = _apply_keep_ranges(combined_path, job["keepRangesMs"], tmp, "final.mp4")
 
         srt_path = tmp / "output.srt"
         srt_path.write_text(job["srt"], encoding="utf-8")
@@ -38,7 +38,14 @@ def render_project(job: dict) -> None:
         upload_file(trimmed_path, output_key)
         upload_file(srt_path, srt_key)
 
-    save_render_output(render_id, output_key, srt_key)
+        highlight_key = None
+        highlight_ranges = job.get("highlightKeepRangesMs") or []
+        if highlight_ranges:
+            highlight_path = _apply_keep_ranges(combined_path, highlight_ranges, tmp, "highlight.mp4")
+            highlight_key = f"renders/{project_id}/{render_id}/highlight.mp4"
+            upload_file(highlight_path, highlight_key)
+
+    save_render_output(render_id, output_key, srt_key, highlight_key)
 
 
 def _download_track(recording_id: str | None, work_dir: Path, output_name: str) -> Path | None:
@@ -90,7 +97,9 @@ def _combine_tracks(
     return output_path
 
 
-def _apply_keep_ranges(input_path: Path, keep_ranges_ms: list[dict], work_dir: Path) -> Path:
+def _apply_keep_ranges(
+    input_path: Path, keep_ranges_ms: list[dict], work_dir: Path, output_name: str
+) -> Path:
     """Cuts input_path down to just keep_ranges_ms via ffmpeg trim+concat —
     the same technique for both video and audio streams, stitched back
     together with the concat filter rather than the concat demuxer since
@@ -99,7 +108,7 @@ def _apply_keep_ranges(input_path: Path, keep_ranges_ms: list[dict], work_dir: P
     if not keep_ranges_ms:
         raise RuntimeError("No keep ranges — nothing to render")
 
-    output_path = work_dir / "final.mp4"
+    output_path = work_dir / output_name
     filter_complex = build_trim_filter(keep_ranges_ms)
 
     subprocess.run(

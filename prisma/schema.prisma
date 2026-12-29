@@ -124,6 +124,10 @@ model Render {
   // Own-built chapters (src/lib/render/chapters.ts): covered points'
   // located segments, remapped onto the final cut-down timeline.
   chapters       Json?
+  // Second, shorter cut rendered alongside the full video - own-built
+  // pick of the best-covered points (src/lib/render/highlight-reel.ts),
+  // no AI call. Object key, signed on read like outputUrl/srtUrl.
+  highlightUrl   String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 }

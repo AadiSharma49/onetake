@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import { buildCutList, type Segment } from "@/lib/render/cut-list";
 import { buildDeliveryReport } from "@/lib/render/delivery-report";
 import { buildChapters } from "@/lib/render/chapters";
+import { buildHighlightReel } from "@/lib/render/highlight-reel";
 import { locatePointSegmentsDetailed, type LocatedSegment } from "@/lib/points/locate-point-segments-locally";
 import { extractWords } from "@/lib/transcript/extract-words";
 
@@ -73,5 +74,6 @@ export function computeRenderPlan(
     locatedPoints.map((p) => ({ label: p.text, start: p.start })),
     cutList.keepRanges
   );
-  return { cutList, report, chapters };
+  const highlightRanges = buildHighlightReel(locatedPoints, cutList.keepRanges);
+  return { cutList, report, chapters, highlightRanges };
 }

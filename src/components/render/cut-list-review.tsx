@@ -34,14 +34,23 @@ export function CutListReview({
   onCancel: () => void;
 }) {
   const overLimit = preview.finalSeconds > preview.timeLimitSeconds + 0.5;
+  const fillPercent = Math.min(100, (preview.finalSeconds / Math.max(preview.timeLimitSeconds, 1)) * 100);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between rounded-2xl border border-black/[.08] p-4 text-sm dark:border-white/[.145]">
-        <span className="font-medium text-zinc-700 dark:text-zinc-300">Final length</span>
-        <span className={overLimit ? "font-medium text-accent" : "text-zinc-600 dark:text-zinc-400"}>
-          {formatTime(preview.finalSeconds)} / {formatTime(preview.timeLimitSeconds)} limit
-        </span>
+      <div className="flex flex-col gap-2 rounded-2xl border border-black/[.08] bg-white/60 p-4 text-sm shadow-sm dark:border-white/[.12] dark:bg-white/[0.03]">
+        <div className="flex items-center justify-between">
+          <span className="font-medium text-zinc-700 dark:text-zinc-300">Final length</span>
+          <span className={overLimit ? "font-medium text-accent" : "text-zinc-600 dark:text-zinc-400"}>
+            {formatTime(preview.finalSeconds)} / {formatTime(preview.timeLimitSeconds)} limit
+          </span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-black/[.06] dark:bg-white/[.08]">
+          <div
+            className={`h-full rounded-full transition-all ${overLimit ? "bg-accent" : "bg-emerald-500"}`}
+            style={{ width: `${fillPercent}%` }}
+          />
+        </div>
       </div>
 
       {preview.trimmedRanges.length === 0 ? (
@@ -59,7 +68,7 @@ export function CutListReview({
               return (
                 <li
                   key={`${range.start}-${range.end}`}
-                  className="flex items-start gap-3 rounded-xl border border-black/[.08] p-3 text-sm dark:border-white/[.145]"
+                  className="flex items-start gap-3 rounded-xl border border-black/[.08] bg-white/60 p-3 text-sm shadow-sm dark:border-white/[.12] dark:bg-white/[0.03]"
                 >
                   <input
                     type="checkbox"

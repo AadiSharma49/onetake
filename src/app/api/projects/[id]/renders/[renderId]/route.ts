@@ -27,12 +27,15 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const [outputUrl, srtUrl] = await Promise.all([
+  const [outputUrl, srtUrl, highlightUrl] = await Promise.all([
     render.outputUrl
       ? recordingsFiles.url(render.outputUrl, { expiresIn: DOWNLOAD_URL_EXPIRES_IN })
       : null,
     render.srtUrl
       ? recordingsFiles.url(render.srtUrl, { expiresIn: DOWNLOAD_URL_EXPIRES_IN })
+      : null,
+    render.highlightUrl
+      ? recordingsFiles.url(render.highlightUrl, { expiresIn: DOWNLOAD_URL_EXPIRES_IN })
       : null,
   ]);
 
@@ -40,6 +43,7 @@ export async function GET(
     status: render.status,
     outputUrl,
     srtUrl,
+    highlightUrl,
     deliveryReport: render.deliveryReport,
     chapters: render.chapters,
   });

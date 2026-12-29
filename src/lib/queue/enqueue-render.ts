@@ -11,6 +11,7 @@ export interface RenderJob {
   cameraRecordingId: string | null;
   micRecordingId: string;
   keepRangesMs: { startMs: number; endMs: number }[];
+  highlightKeepRangesMs: { startMs: number; endMs: number }[];
   srt: string;
 }
 

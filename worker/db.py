@@ -69,15 +69,18 @@ def set_render_status(render_id: str, status: str) -> None:
         conn.commit()
 
 
-def save_render_output(render_id: str, output_key: str, srt_key: str) -> None:
+def save_render_output(
+    render_id: str, output_key: str, srt_key: str, highlight_key: str | None
+) -> None:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
                 UPDATE "Render"
-                SET status = 'DONE', "outputUrl" = %s, "srtUrl" = %s, "updatedAt" = now()
+                SET status = 'DONE', "outputUrl" = %s, "srtUrl" = %s,
+                    "highlightUrl" = %s, "updatedAt" = now()
                 WHERE id = %s
                 """,
-                (output_key, srt_key, render_id),
+                (output_key, srt_key, highlight_key, render_id),
             )
         conn.commit()

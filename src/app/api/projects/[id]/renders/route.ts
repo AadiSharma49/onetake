@@ -25,7 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const body = await request.json().catch(() => ({}));
   const vetoedRanges = parseVetoedRanges(body);
 
-  const { cutList, report, chapters } = computeRenderPlan(
+  const { cutList, report, chapters, highlightRanges } = computeRenderPlan(
     words,
     locatedPoints,
     vetoedRanges,
@@ -49,6 +49,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     cameraRecordingId: cameraRecording?.id ?? null,
     micRecordingId: micRecording.id,
     keepRangesMs: cutList.keepRanges.map((r) => ({
+      startMs: Math.round(r.start * 1000),
+      endMs: Math.round(r.end * 1000),
+    })),
+    highlightKeepRangesMs: highlightRanges.map((r) => ({
       startMs: Math.round(r.start * 1000),
       endMs: Math.round(r.end * 1000),
     })),

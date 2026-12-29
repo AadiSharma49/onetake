@@ -60,7 +60,7 @@ describe("GET /api/projects/[id]/renders/[renderId]", () => {
     const res = await GET(new Request("https://example.test"), { params: params() });
     const json = await res.json();
 
-    expect(json).toEqual({ status: "PROCESSING", outputUrl: null, srtUrl: null });
+    expect(json).toEqual({ status: "PROCESSING", outputUrl: null, srtUrl: null, highlightUrl: null });
     expect(recordingsFiles.url).not.toHaveBeenCalled();
   });
 

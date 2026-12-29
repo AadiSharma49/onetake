@@ -33,6 +33,7 @@ export function useRender(projectId: string) {
   const [renderId, setRenderId] = useState<string | null>(null);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [srtUrl, setSrtUrl] = useState<string | null>(null);
+  const [highlightUrl, setHighlightUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<RenderPreview | null>(null);
   const [vetoed, setVetoed] = useState<Segment[]>([]);
@@ -56,6 +57,7 @@ export function useRender(projectId: string) {
             status: RenderState;
             outputUrl: string | null;
             srtUrl: string | null;
+            highlightUrl: string | null;
             deliveryReport: DeliveryReport | null;
             chapters: Chapter[] | null;
           };
@@ -63,6 +65,7 @@ export function useRender(projectId: string) {
           if (data.status === "DONE" || data.status === "FAILED") {
             setOutputUrl(data.outputUrl);
             setSrtUrl(data.srtUrl);
+            setHighlightUrl(data.highlightUrl);
             setDeliveryReport(data.deliveryReport);
             setChapters(data.chapters ?? []);
             stopPolling();
@@ -160,6 +163,7 @@ export function useRender(projectId: string) {
     renderId,
     outputUrl,
     srtUrl,
+    highlightUrl,
     error,
     preview,
     vetoed,
