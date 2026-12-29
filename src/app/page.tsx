@@ -1,10 +1,22 @@
 import { Suspense } from "react";
+import { existsSync } from "fs";
+import { join } from "path";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { Reveal } from "@/components/motion/reveal";
-import { ScreenRecordMockup } from "@/components/marketing/screen-record-mockup";
+import { HeroMedia } from "@/components/marketing/hero-media";
 import { PersonaStories } from "@/components/marketing/persona-stories";
 import { ComparisonTable } from "@/components/marketing/comparison-table";
+
+// Drop hero-demo.mp4 (+ optional hero-demo-poster.jpg) into /public and the
+// hero switches from the placeholder video-card to the real recording
+// automatically - no code change needed.
+function heroVideoAssets(): { videoSrc?: string; posterSrc?: string } {
+  const hasVideo = existsSync(join(process.cwd(), "public", "hero-demo.mp4"));
+  if (!hasVideo) return {};
+  const hasPoster = existsSync(join(process.cwd(), "public", "hero-demo-poster.jpg"));
+  return { videoSrc: "/hero-demo.mp4", posterSrc: hasPoster ? "/hero-demo-poster.jpg" : undefined };
+}
 
 const FEATURES = [
   {
@@ -93,6 +105,7 @@ async function FinalCTA() {
 }
 
 export default function Home() {
+  const heroMedia = heroVideoAssets();
   return (
     <main className="flex flex-1 flex-col bg-zinc-50 dark:bg-black">
       {/* Hero — left-aligned text, not centered. A symmetric centered hero is
@@ -120,7 +133,7 @@ export default function Home() {
             <HeroCTA />
           </Suspense>
         </div>
-        <ScreenRecordMockup />
+        <HeroMedia videoSrc={heroMedia.videoSrc} posterSrc={heroMedia.posterSrc} />
       </section>
 
       {/* Problem framing */}
