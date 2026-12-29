@@ -24,7 +24,7 @@ export function ScriptPanel({
   if (lines.length === 0) return null;
 
   return (
-    <div className="max-h-48 overflow-y-auto rounded-2xl border border-black/[.08] bg-white/90 p-4 backdrop-blur dark:border-white/[.145] dark:bg-black/60">
+    <div className="max-h-48 overflow-y-auto rounded-2xl border border-white/10 bg-black/40 p-4 backdrop-blur">
       {lines.map((line, i) => {
         const isCurrent = i === matchedIndex + 1;
         const isDone = i <= matchedIndex;
@@ -34,10 +34,10 @@ export function ScriptPanel({
             ref={isCurrent ? currentRef : undefined}
             className={
               isCurrent
-                ? "py-1 text-base font-semibold text-black dark:text-zinc-50"
+                ? "py-1 text-base font-semibold text-white"
                 : isDone
-                  ? "py-1 text-sm text-zinc-400 line-through dark:text-zinc-600"
-                  : "py-1 text-sm text-zinc-500 dark:text-zinc-500"
+                  ? "py-1 text-sm text-zinc-600 line-through"
+                  : "py-1 text-sm text-zinc-500"
             }
           >
             {line}

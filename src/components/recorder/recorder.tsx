@@ -6,13 +6,14 @@ import { useLiveTranscript } from "@/lib/recorder/useLiveTranscript";
 import { usePointsMatcher, type TrackedPoint } from "@/lib/recorder/usePointsMatcher";
 import { useTeleprompter } from "@/lib/teleprompter/useTeleprompter";
 import { DevicePicker } from "./device-picker";
-import { CountdownOverlay, RecordingControls } from "./recording-controls";
+import { CountdownOverlay } from "./recording-controls";
 import { LiveTranscript } from "./live-transcript";
 import { PointsTracker } from "./points-tracker";
 import { TeleprompterCue } from "./teleprompter-cue";
 import { ScriptPanel } from "./script-panel";
 import { ScriptEditor } from "./script-editor";
 import { CameraBubble } from "./camera-bubble";
+import { RecordingHud } from "./recording-hud";
 import { RenderPanel } from "@/components/render/render-panel";
 
 export function Recorder({
@@ -84,32 +85,38 @@ export function Recorder({
 
   if (recorder.phase === "recording") {
     return (
-      <div className="flex flex-col gap-4">
+      // "dark" forces the studio look regardless of the site's own
+      // light/dark setting - a recording HUD benefits from one consistent
+      // look, not whatever theme a visitor happened to have picked.
+      <div className="dark fixed inset-0 z-30 overflow-y-auto bg-gradient-to-b from-zinc-950 to-black">
         <CameraBubble stream={recorder.liveCameraStream} />
         <TeleprompterCue
           text={teleprompter.cueText}
           coveredCount={teleprompter.coveredCount}
           totalLines={teleprompter.totalLines}
         />
-        {recorder.error && (
-          <p className="rounded-xl border border-accent/40 bg-accent/5 p-3 text-sm text-accent">
-            {recorder.error}
-          </p>
-        )}
-        <RecordingControls elapsedMs={recorder.elapsedMs} onStop={recorder.stop} />
-        <PointsTracker
-          points={matcher.points}
-          elapsedMs={recorder.elapsedMs}
-          timeLimitSeconds={timeLimitSeconds}
-        />
-        {teleprompter.hasScript && (
-          <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
-        )}
-        <LiveTranscript
-          lines={transcript.lines}
-          interimText={transcript.interimText}
-          isSupported={transcript.isSupported}
-        />
+        <RecordingHud elapsedMs={recorder.elapsedMs} onStop={recorder.stop} />
+
+        <div className="mx-auto flex w-full max-w-xs flex-col gap-3 px-6 pb-32 pt-8 sm:fixed sm:left-6 sm:top-8 sm:mx-0 sm:pb-6">
+          {recorder.error && (
+            <p className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-accent">
+              {recorder.error}
+            </p>
+          )}
+          <PointsTracker
+            points={matcher.points}
+            elapsedMs={recorder.elapsedMs}
+            timeLimitSeconds={timeLimitSeconds}
+          />
+          {teleprompter.hasScript && (
+            <ScriptPanel lines={teleprompter.scriptLines} matchedIndex={teleprompter.matchedIndex} />
+          )}
+          <LiveTranscript
+            lines={transcript.lines}
+            interimText={transcript.interimText}
+            isSupported={transcript.isSupported}
+          />
+        </div>
       </div>
     );
   }

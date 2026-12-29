@@ -16,14 +16,18 @@ export function CameraBubble({ stream }: { stream: MediaStream | null }) {
   if (!stream) return null;
 
   return (
-    <div className="pointer-events-none fixed bottom-6 right-6 z-40 h-32 w-32 overflow-hidden rounded-full border-2 border-white shadow-xl sm:h-40 sm:w-40 dark:border-[#0a0a0a]">
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        playsInline
-        className="h-full w-full scale-x-[-1] object-cover"
-      />
+    <div className="pointer-events-none fixed bottom-24 right-6 z-40 h-32 w-32 rounded-full sm:bottom-28 sm:h-40 sm:w-40">
+      <div className="absolute inset-0 rounded-full ring-2 ring-accent/70" />
+      <div className="absolute -inset-1 animate-pulse rounded-full ring-4 ring-accent/20" />
+      <div className="absolute inset-[3px] overflow-hidden rounded-full shadow-2xl">
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          className="h-full w-full scale-x-[-1] object-cover"
+        />
+      </div>
     </div>
   );
 }

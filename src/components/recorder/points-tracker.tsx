@@ -22,16 +22,16 @@ export function PointsTracker({
   const progress = Math.min(elapsedMs / limitMs, 1);
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-black/[.08] p-4 dark:border-white/[.145]">
+    <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/40 p-4 backdrop-blur">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium text-zinc-700 dark:text-zinc-300">Time</span>
-        <span className={overLimit ? "font-medium text-accent" : "text-zinc-600 dark:text-zinc-400"}>
+        <span className="font-medium text-zinc-300">Time</span>
+        <span className={overLimit ? "font-medium text-accent" : "text-zinc-400"}>
           {overLimit ? `${formatTime(-remainingMs)} over` : `${formatTime(remainingMs)} left`}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-black/[.08] dark:bg-white/[.145]">
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
         <div
-          className={`h-full transition-[width] duration-300 ${overLimit ? "bg-accent" : "bg-foreground"}`}
+          className={`h-full transition-[width] duration-300 ${overLimit ? "bg-accent" : "bg-white"}`}
           style={{ width: `${progress * 100}%` }}
         />
       </div>
@@ -42,16 +42,14 @@ export function PointsTracker({
             <li
               key={point.id}
               className={`flex items-center gap-2 text-sm ${
-                point.covered
-                  ? "text-zinc-400 line-through dark:text-zinc-600"
-                  : "text-zinc-700 dark:text-zinc-300"
+                point.covered ? "text-zinc-500 line-through" : "text-zinc-300"
               }`}
             >
               <span
                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] ${
                   point.covered
                     ? "border-accent bg-accent text-accent-foreground"
-                    : "border-black/[.2] dark:border-white/[.3]"
+                    : "border-white/30"
                 }`}
               >
                 {point.covered ? "✓" : ""}
