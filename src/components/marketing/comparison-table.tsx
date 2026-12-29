@@ -25,6 +25,21 @@ const ROWS: { feature: string; onetake: string; others: string }[] = [
     others: "Either no teleprompter, or always-on text overlay",
   },
   {
+    feature: "Reviewing the cut",
+    onetake: "See the exact trims before rendering, and override any of them",
+    others: "Render first, find out what got cut after the fact",
+  },
+  {
+    feature: "Delivery feedback",
+    onetake: "Pace, filler words, and pauses, included with every render",
+    others: "Not offered, or a separate paid analytics add-on",
+  },
+  {
+    feature: "Highlight reel",
+    onetake: "Short reel from your best-covered points, built automatically",
+    others: "Manual re-editing, or not offered at all",
+  },
+  {
     feature: "Built for",
     onetake: "Application videos, pitches, updates with hard limits",
     others: "General screen recording / long-form editing",

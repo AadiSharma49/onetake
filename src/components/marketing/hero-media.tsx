@@ -2,17 +2,22 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 
-const WAVE_BARS = [30, 60, 40, 80, 50, 35];
+const WAVE_BARS = [30, 60, 40, 80, 50, 35, 65, 45];
 
-// Hero visual. When a real demo recording exists at /public/hero-demo.mp4 it
-// plays here, ambient-looping like Loom's hero (muted, no controls — this is
-// a backdrop, not a player). Until that file is supplied, this renders an
-// honest video-thumbnail placeholder instead of a fake app mockup: a play
-// button and duration/speed chips over a soft scene gradient, same shape a
-// real demo card would take, rather than pretending static skeleton bars are
-// a screen recording. Drop `hero-demo.mp4` (+ optional `hero-demo-poster.jpg`)
-// into /public and this component picks it up automatically — no code change.
-export function HeroMedia({ videoSrc, posterSrc }: { videoSrc?: string; posterSrc?: string }) {
+const POINTS = [
+  { label: "Intro + who you are", done: true },
+  { label: "What the project does", done: true },
+  { label: "Why it matters", done: false },
+  { label: "Call to action", done: false },
+];
+
+// Hero visual. Rather than fake a screen recording or a stock-footage talking
+// head (neither of which can honestly show the real product), this is a live
+// mockup of OneTake's own recording HUD: the points checklist ticking off and
+// a countdown ring, the two things that are actually the product's USP. It's
+// clearly a UI illustration, not a claim that this is footage of someone
+// using the app.
+export function HeroMedia() {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -24,30 +29,14 @@ export function HeroMedia({ videoSrc, posterSrc }: { videoSrc?: string; posterSr
         transition={reduceMotion ? undefined : { duration: 3, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      <div className="relative h-full overflow-hidden rounded-2xl border border-black/[.08] bg-black shadow-xl shadow-black/10 dark:border-white/[.145]">
-        {videoSrc ? (
-          <video
-            src={videoSrc}
-            poster={posterSrc}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(120% 100% at 15% 10%, #3f3f46 0%, #18181b 45%, #09090b 100%)",
-            }}
-          />
-        )}
-
-        {/* Top chrome — kept even over real video, for brand consistency with
-            the in-app recording HUD. */}
-        <div className="absolute top-0 left-0 right-0 flex items-center gap-2 bg-gradient-to-b from-black/50 to-transparent px-4 py-3">
+      <div
+        className="relative h-full overflow-hidden rounded-2xl border border-black/[.08] shadow-xl shadow-black/10 dark:border-white/[.145]"
+        style={{
+          background: "radial-gradient(120% 100% at 15% 10%, #3f3f46 0%, #18181b 45%, #09090b 100%)",
+        }}
+      >
+        {/* Top chrome */}
+        <div className="absolute top-0 left-0 right-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/40 to-transparent px-4 py-3">
           <div className="flex items-center gap-1.5">
             <motion.span
               className="h-2 w-2 rounded-full bg-accent"
@@ -55,45 +44,59 @@ export function HeroMedia({ videoSrc, posterSrc }: { videoSrc?: string; posterSr
               transition={reduceMotion ? undefined : { duration: 1.4, repeat: Infinity }}
             />
             <span className="text-[10px] font-medium tracking-wide text-white">REC</span>
-            <div className="ml-1 flex h-3 items-end gap-[1.5px]" aria-hidden>
-              {WAVE_BARS.map((base, i) => (
-                <motion.span
-                  key={i}
-                  className="w-[2px] rounded-full bg-white/70"
-                  animate={reduceMotion ? { height: "40%" } : { height: [`${base}%`, "100%", `${base}%`] }}
-                  transition={
-                    reduceMotion
-                      ? undefined
-                      : { duration: 0.6 + (i % 3) * 0.15, repeat: Infinity, delay: i * 0.08, ease: "easeInOut" }
-                  }
-                />
-              ))}
-            </div>
+          </div>
+          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/80">
+            0:42 left
+          </span>
+        </div>
+
+        <div className="flex h-full items-center gap-4 px-5 pt-10 pb-5">
+          {/* Points checklist — the live tracker */}
+          <div className="flex-1 space-y-2">
+            {POINTS.map((point, i) => (
+              <motion.div
+                key={point.label}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 + i * 0.1, duration: 0.3 }}
+                className="flex items-center gap-2 rounded-lg bg-white/[.06] px-2.5 py-1.5"
+              >
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] ${
+                    point.done ? "bg-accent text-accent-foreground" : "border border-white/25 text-transparent"
+                  }`}
+                >
+                  ✓
+                </span>
+                <span
+                  className={`truncate text-[11px] ${point.done ? "text-white/90 line-through decoration-white/40" : "text-white/55"}`}
+                >
+                  {point.label}
+                </span>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Waveform — mic is live */}
+          <div className="flex h-10 items-end gap-[3px]" aria-hidden>
+            {WAVE_BARS.map((base, i) => (
+              <motion.span
+                key={i}
+                className="w-[3px] rounded-full bg-accent/80"
+                animate={reduceMotion ? { height: "40%" } : { height: [`${base}%`, "100%", `${base}%`] }}
+                transition={
+                  reduceMotion
+                    ? undefined
+                    : { duration: 0.6 + (i % 3) * 0.15, repeat: Infinity, delay: i * 0.08, ease: "easeInOut" }
+                }
+              />
+            ))}
           </div>
         </div>
 
-        {!videoSrc && (
-          <>
-            {/* Loom-style centered play affordance — this is the honest
-                placeholder: a video-shaped card, not a fake product UI. */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <motion.div
-                whileHover={reduceMotion ? undefined : { scale: 1.06 }}
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-accent shadow-lg shadow-accent/30"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" className="ml-1 h-6 w-6 text-accent-foreground">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </motion.div>
-            </div>
-            <div className="absolute bottom-4 left-4 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-              Demo walkthrough
-            </div>
-            <div className="absolute bottom-4 right-4 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-              1:00
-            </div>
-          </>
-        )}
+        <div className="absolute bottom-3 left-4 rounded-md bg-black/50 px-2 py-1 text-[10px] font-medium text-white/80 backdrop-blur-sm">
+          2 of 4 points hit
+        </div>
       </div>
     </div>
   );

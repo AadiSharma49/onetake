@@ -1,22 +1,10 @@
 import { Suspense } from "react";
-import { existsSync } from "fs";
-import { join } from "path";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { Reveal } from "@/components/motion/reveal";
 import { HeroMedia } from "@/components/marketing/hero-media";
 import { PersonaStories } from "@/components/marketing/persona-stories";
 import { ComparisonTable } from "@/components/marketing/comparison-table";
-
-// Drop hero-demo.mp4 (+ optional hero-demo-poster.jpg) into /public and the
-// hero switches from the placeholder video-card to the real recording
-// automatically - no code change needed.
-function heroVideoAssets(): { videoSrc?: string; posterSrc?: string } {
-  const hasVideo = existsSync(join(process.cwd(), "public", "hero-demo.mp4"));
-  if (!hasVideo) return {};
-  const hasPoster = existsSync(join(process.cwd(), "public", "hero-demo-poster.jpg"));
-  return { videoSrc: "/hero-demo.mp4", posterSrc: hasPoster ? "/hero-demo-poster.jpg" : undefined };
-}
 
 const FEATURES = [
   {
@@ -38,6 +26,45 @@ const FEATURES = [
     title: "On-device point & script matching",
     description:
       "Tracking what you've said and cueing your script runs on a matching algorithm built into the app — no transcript ever gets sent to a third-party AI to figure that part out.",
+  },
+  {
+    title: "Review the cut before it renders",
+    description:
+      "See exactly what gets trimmed and what stays, and override any cut yourself before the final render runs.",
+  },
+  {
+    title: "Delivery report",
+    description:
+      "Get your words-per-minute, filler-word count, and pause stats back with every render — no extra pass, no extra tool.",
+  },
+  {
+    title: "Automatic chapters",
+    description:
+      "Your points become timestamped chapters on the final video automatically, remapped to wherever they actually landed after trimming.",
+  },
+  {
+    title: "AI-free highlight reel",
+    description:
+      "Alongside the full video, get a short reel built from your best-covered points — picked deterministically, no AI call, capped under a minute.",
+  },
+];
+
+const FAQS: { q: string; a: string }[] = [
+  {
+    q: "What kind of videos is this for?",
+    a: "Anything with a hard point-list and a hard time limit: application/pitch videos, founder intros, take-home task walkthroughs, async team updates, onboarding clips. If you've ever had to say \"make sure you cover X, Y, Z in under N minutes,\" that's a OneTake video.",
+  },
+  {
+    q: "Does it use AI to watch what I say?",
+    a: "Point and script matching runs on-device, on a matching algorithm built into the app — no transcript gets sent to a third-party AI for that. Transcription for word-timestamps uses Groq Whisper; an optional \"Draft with AI\" assistant can help you write your points and script, but it's opt-in, not part of the core recording/matching pipeline.",
+  },
+  {
+    q: "What happens if I miss a point?",
+    a: "Keep going, or stop and record just that part again. OneTake splices the new take in and re-fits the whole thing to your time limit — you never have to restart the whole recording.",
+  },
+  {
+    q: "What do I get back after rendering?",
+    a: "The final cut video, a delivery report (pace, filler words, pauses), automatic chapters mapped to your points, and — if your full video runs over about a minute — a short highlight reel built from your best-covered points.",
   },
 ];
 
@@ -105,7 +132,6 @@ async function FinalCTA() {
 }
 
 export default function Home() {
-  const heroMedia = heroVideoAssets();
   return (
     <main className="flex flex-1 flex-col bg-zinc-50 dark:bg-black">
       {/* Hero — left-aligned text, not centered. A symmetric centered hero is
@@ -133,7 +159,7 @@ export default function Home() {
             <HeroCTA />
           </Suspense>
         </div>
-        <HeroMedia videoSrc={heroMedia.videoSrc} posterSrc={heroMedia.posterSrc} />
+        <HeroMedia />
       </section>
 
       {/* Problem framing */}
@@ -215,6 +241,25 @@ export default function Home() {
           <Reveal delay={0.1}>
             <ComparisonTable />
           </Reveal>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t border-black/[.08] px-6 py-20 dark:border-white/[.145]">
+        <div className="mx-auto max-w-3xl">
+          <Reveal>
+            <h2 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl dark:text-zinc-50">
+              Questions people actually ask
+            </h2>
+          </Reveal>
+          <div className="mt-10 divide-y divide-black/[.08] dark:divide-white/[.145]">
+            {FAQS.map((faq, i) => (
+              <Reveal key={faq.q} delay={i * 0.06} className="py-6">
+                <h3 className="text-base font-semibold text-black dark:text-zinc-50">{faq.q}</h3>
+                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{faq.a}</p>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
