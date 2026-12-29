@@ -1,8 +1,18 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { recordingsFiles } from "@/lib/storage/files";
+import { SharePlayer } from "./share-player";
+import type { Chapter } from "@/lib/render/chapters";
+import type { DeliveryReport } from "@/lib/render/delivery-report";
 
 const DOWNLOAD_URL_EXPIRES_IN = 3600;
+
+function formatTime(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${minutes}:${String(secs).padStart(2, "0")}`;
+}
 
 // Public, unauthenticated by design - this is the link people share. Only
 // exposes the project title and the finished output, never project
@@ -29,16 +39,13 @@ export default async function SharedRenderPage({
       : null,
   ]);
 
+  const chapters = (render.chapters as Chapter[] | null) ?? [];
+  const report = render.deliveryReport as DeliveryReport | null;
+
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-6 py-16">
       <h1 className="text-xl font-semibold text-black dark:text-zinc-50">{render.project.title}</h1>
-      <video
-        controls
-        src={outputUrl}
-        className="w-full rounded-2xl border border-black/[.08] dark:border-white/[.145]"
-      >
-        {srtUrl && <track kind="subtitles" src={srtUrl} default />}
-      </video>
+      <SharePlayer outputUrl={outputUrl} srtUrl={srtUrl} chapters={chapters} />
       <div className="flex gap-4 text-sm">
         <a href={outputUrl} download className="text-accent underline">
           Download video
@@ -49,6 +56,30 @@ export default async function SharedRenderPage({
           </a>
         )}
       </div>
+      {report && (
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-black/[.08] p-4 text-sm dark:border-white/[.145] sm:grid-cols-4">
+          <div>
+            <div className="text-xs text-zinc-500">Pace</div>
+            <div className="font-medium text-zinc-700 dark:text-zinc-300">{report.wordsPerMinute} wpm</div>
+          </div>
+          <div>
+            <div className="text-xs text-zinc-500">Filler words</div>
+            <div className="font-medium text-zinc-700 dark:text-zinc-300">{report.fillerWordCount}</div>
+          </div>
+          <div>
+            <div className="text-xs text-zinc-500">Longest pause</div>
+            <div className="font-medium text-zinc-700 dark:text-zinc-300">
+              {report.longestPauseSeconds.toFixed(1)}s
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-zinc-500">Trimmed</div>
+            <div className="font-medium text-zinc-700 dark:text-zinc-300">
+              {formatTime(report.secondsTrimmed)}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

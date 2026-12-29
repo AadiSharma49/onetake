@@ -36,5 +36,11 @@ export async function GET(
       : null,
   ]);
 
-  return NextResponse.json({ status: render.status, outputUrl, srtUrl });
+  return NextResponse.json({
+    status: render.status,
+    outputUrl,
+    srtUrl,
+    deliveryReport: render.deliveryReport,
+    chapters: render.chapters,
+  });
 }

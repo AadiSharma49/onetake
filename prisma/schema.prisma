@@ -111,12 +111,19 @@ enum RenderStatus {
 // Output of the auto-fit/edit pipeline for a project. Re-renders (after a
 // rescue clip, say) create a new row rather than overwriting the last one.
 model Render {
-  id        String       @id @default(cuid())
-  projectId String
-  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  outputUrl String?
-  srtUrl    String?
-  status    RenderStatus @default(QUEUED)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id             String       @id @default(cuid())
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  outputUrl      String?
+  srtUrl         String?
+  status         RenderStatus @default(QUEUED)
+  // Deterministic stats computed from the word-timestamped transcript at
+  // render time (see src/lib/render/delivery-report.ts) - wpm, filler
+  // count, longest pause, seconds trimmed. No AI call.
+  deliveryReport Json?
+  // Own-built chapters (src/lib/render/chapters.ts): covered points'
+  // located segments, remapped onto the final cut-down timeline.
+  chapters       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }

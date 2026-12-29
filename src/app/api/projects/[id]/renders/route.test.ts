@@ -4,12 +4,15 @@ vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/db/prisma", () => ({
   prisma: { project: { findUnique: vi.fn() }, render: { create: vi.fn() } },
 }));
-vi.mock("@/lib/points/locate-point-segments-locally", () => ({ locatePointSegments: vi.fn() }));
+vi.mock("@/lib/points/locate-point-segments-locally", () => ({
+  locatePointSegmentsDetailed: vi.fn(),
+  locatePointSegments: vi.fn(),
+}));
 vi.mock("@/lib/queue/enqueue-render", () => ({ enqueueRender: vi.fn() }));
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
-import { locatePointSegments } from "@/lib/points/locate-point-segments-locally";
+import { locatePointSegmentsDetailed } from "@/lib/points/locate-point-segments-locally";
 import { enqueueRender } from "@/lib/queue/enqueue-render";
 import { POST } from "./route";
 
@@ -54,7 +57,7 @@ function baseProject(overrides: Partial<Record<string, unknown>> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(locatePointSegments).mockReturnValue([]);
+  vi.mocked(locatePointSegmentsDetailed).mockReturnValue([]);
 });
 
 describe("POST /api/projects/[id]/renders", () => {
@@ -110,7 +113,7 @@ describe("POST /api/projects/[id]/renders", () => {
     expect(res.status).toBe(200);
     expect(json.renderId).toBe("render_1");
     expect(prisma.render.create).toHaveBeenCalledWith({
-      data: { projectId, status: "QUEUED" },
+      data: expect.objectContaining({ projectId, status: "QUEUED" }),
     });
     expect(enqueueRender).toHaveBeenCalledWith(
       expect.objectContaining({

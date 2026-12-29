@@ -44,17 +44,24 @@ function bestCluster(clusters: Cluster[]): Cluster | null {
   );
 }
 
+export interface LocatedSegment extends Segment {
+  id: string;
+  text: string;
+}
+
 // Own-built replacement for the old Gemini-backed locatePointSegments: finds
 // where a covered point is mentioned by locating the densest cluster of its
 // own words in the transcript, instead of asking an LLM to read for meaning.
 // Same role in the pipeline (protects this span from the render cut-list's
 // trimming), same tradeoff as matchCoveredPoints - tighter dependence on the
-// point's actual wording, no network call.
-export function locatePointSegments(words: Word[], points: CoveredPoint[]): Segment[] {
+// point's actual wording, no network call. Keeps the point's id/text
+// alongside each segment so callers that need to know *which* point a
+// segment belongs to (chaptering) don't have to re-run the matching.
+export function locatePointSegmentsDetailed(words: Word[], points: CoveredPoint[]): LocatedSegment[] {
   if (points.length === 0 || words.length === 0) return [];
 
   const normalizedWords = words.map((w) => normalizeWord(w.word));
-  const segments: Segment[] = [];
+  const segments: LocatedSegment[] = [];
 
   for (const point of points) {
     const pointTokens = tokenize(point.text);
@@ -70,8 +77,17 @@ export function locatePointSegments(words: Word[], points: CoveredPoint[]): Segm
 
     const startIndex = Math.max(0, cluster.startIndex - PADDING_WORDS);
     const endIndex = Math.min(words.length - 1, cluster.endIndex + PADDING_WORDS);
-    segments.push({ start: words[startIndex].start, end: words[endIndex].end });
+    segments.push({
+      id: point.id,
+      text: point.text,
+      start: words[startIndex].start,
+      end: words[endIndex].end,
+    });
   }
 
   return segments;
+}
+
+export function locatePointSegments(words: Word[], points: CoveredPoint[]): Segment[] {
+  return locatePointSegmentsDetailed(words, points).map(({ start, end }) => ({ start, end }));
 }

@@ -79,6 +79,11 @@ function totalDuration(segments: Segment[]): number {
 export interface CutListResult {
   keepRanges: Segment[];
   cutSeconds: number;
+  // Only the ranges removed specifically to fit the time limit - distinct
+  // from filler/pause cleanup, which is always-safe and not meant to be
+  // second-guessed. These are the ones worth showing a user to review or
+  // veto, since they're actual content, not dead air.
+  trimmedRanges: Segment[];
 }
 
 export function buildCutList(
@@ -88,11 +93,12 @@ export function buildCutList(
 ): CutListResult {
   const timelineEnd = words.length > 0 ? words[words.length - 1].end : 0;
   if (timelineEnd === 0) {
-    return { keepRanges: [], cutSeconds: 0 };
+    return { keepRanges: [], cutSeconds: 0, trimmedRanges: [] };
   }
 
   let cuts = mergeOverlapping([...findFillers(words), ...findPauses(words)]);
   const keptAfterCleanup = timelineEnd - totalDuration(cuts);
+  const trimmedRanges: Segment[] = [];
 
   if (keptAfterCleanup > timeLimitSeconds) {
     let excess = keptAfterCleanup - timeLimitSeconds;
@@ -107,12 +113,14 @@ export function buildCutList(
       if (excess <= 0) break;
       const spanDuration = span.end - span.start;
       const take = Math.min(spanDuration, excess);
-      cuts.push({ start: span.end - take, end: span.end });
+      const trimmed = { start: span.end - take, end: span.end };
+      cuts.push(trimmed);
+      trimmedRanges.push(trimmed);
       excess -= take;
     }
     cuts = mergeOverlapping(cuts);
   }
 
   const keepRanges = complement(cuts, timelineEnd).filter((r) => r.end - r.start > 0.05);
-  return { keepRanges, cutSeconds: totalDuration(cuts) };
+  return { keepRanges, cutSeconds: totalDuration(cuts), trimmedRanges };
 }
