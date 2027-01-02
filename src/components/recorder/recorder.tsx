@@ -73,9 +73,16 @@ export function Recorder({
 
   if (recorder.phase === "error") {
     return (
-      <p className="rounded-2xl border border-accent/40 bg-accent/5 p-4 text-sm text-accent">
-        {recorder.error}
-      </p>
+      <div className="flex flex-col items-start gap-3 rounded-2xl border border-accent/40 bg-accent/5 p-4">
+        <p className="text-sm text-accent">{recorder.error}</p>
+        <button
+          type="button"
+          onClick={recorder.retry}
+          className="rounded-full border border-accent/40 px-4 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent/10"
+        >
+          Try again
+        </button>
+      </div>
     );
   }
 

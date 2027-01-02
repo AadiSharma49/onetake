@@ -66,6 +66,9 @@ export function useRecorder(projectId: string) {
   const [micLevel, setMicLevel] = useState(0);
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  // Bumped by retry() to force the setup effect below to run again after a
+  // permission-denied / no-device error, without needing a full page reload.
+  const [retryToken, setRetryToken] = useState(0);
   // The actual camera track being recorded, once recording starts - distinct
   // from previewStream (the pre-record device-check stream, which stops
   // existing the moment start() acquires fresh tracks). This is what the
@@ -79,6 +82,29 @@ export function useRecorder(projectId: string) {
   const startedAtRef = useRef(0);
   const audioAnalyserRef = useRef<{ ctx: AudioContext; raf: number } | null>(null);
   const uploadingCountRef = useRef(0);
+  // Mirrors previewStream/selected*Id in refs so effect cleanups and the
+  // device-swap effect below can always read the *current* value instead of
+  // whatever was in scope when their effect last actually ran. Using the
+  // state variables directly in a cleanup closure was the bug: an effect
+  // with `[cameraOff]` as its only dependency only reruns (and only gets a
+  // fresh closure) when cameraOff changes, so its cleanup kept referencing
+  // previewStream from the render where the effect last fired — which, for
+  // the final unmount effect (deps `[]`), is permanently `null`. That's why
+  // leaving the page without clicking "Start recording" left the camera/mic
+  // indicator lit: the cleanup that should have stopped them was stopping
+  // `null`.
+  const previewStreamRef = useRef<MediaStream | null>(null);
+  const appliedCameraIdRef = useRef<string | null>(null);
+  const appliedMicIdRef = useRef<string | null>(null);
+  const selectedCameraIdRef = useRef<string | null>(null);
+  const selectedMicIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    selectedCameraIdRef.current = selectedCameraId;
+  }, [selectedCameraId]);
+  useEffect(() => {
+    selectedMicIdRef.current = selectedMicId;
+  }, [selectedMicId]);
 
   // --- Pre-record: acquire camera + mic for preview/meter, list devices ---
   useEffect(() => {
@@ -99,13 +125,19 @@ export function useRecorder(projectId: string) {
         // (often exclusive-lock) camera device. Losing that race doesn't
         // throw on most drivers — it just delivers a track with no frames,
         // which is why the symptom was a silent black preview, not an error.
-        const mic = await getMicStream();
+        //
+        // Re-requests whatever device was already selected (refs, not state,
+        // so this effect doesn't need them as dependencies) rather than
+        // always the OS default — otherwise toggling "Camera off" back on
+        // silently reverted to the default camera instead of the one the
+        // user had actually picked.
+        const mic = await getMicStream(selectedMicIdRef.current ?? undefined);
         if (cancelled) {
           stopStream(mic);
           return;
         }
 
-        const cam = cameraOff ? null : await getCameraStream();
+        const cam = cameraOff ? null : await getCameraStream(selectedCameraIdRef.current ?? undefined);
         if (cancelled) {
           stopStream(mic);
           stopStream(cam);
@@ -116,8 +148,18 @@ export function useRecorder(projectId: string) {
           ...(cam?.getVideoTracks() ?? []),
           ...mic.getAudioTracks(),
         ]);
+        previewStreamRef.current = combined;
         setPreviewStream(combined);
         startMicMeter(mic);
+
+        // Sync selection state to the device actually granted (its real
+        // deviceId, from the live track's settings) rather than just the
+        // first entry in the device list — those can disagree with whatever
+        // the browser picked as its default.
+        appliedCameraIdRef.current = cam?.getVideoTracks()[0]?.getSettings().deviceId ?? null;
+        appliedMicIdRef.current = mic.getAudioTracks()[0]?.getSettings().deviceId ?? null;
+        if (appliedCameraIdRef.current) setSelectedCameraId(appliedCameraIdRef.current);
+        if (appliedMicIdRef.current) setSelectedMicId(appliedMicIdRef.current);
 
         const { cameras: cams, mics: micList } = await listDevices();
         if (cancelled) return;
@@ -134,13 +176,70 @@ export function useRecorder(projectId: string) {
     setup();
     return () => {
       cancelled = true;
-      stopStream(previewStream);
+      stopStream(previewStreamRef.current);
+      previewStreamRef.current = null;
       stopMicMeter();
     };
-    // Re-run only when the camera-off toggle changes — device switching is
-    // handled by its own effect below.
+    // Re-run only when the camera-off toggle changes (or a retry) — live
+    // device switching while already idle is handled by the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cameraOff]);
+  }, [cameraOff, retryToken]);
+
+  // --- Live device swap: re-acquire only the track that changed, in place,
+  // while the user is still looking at the pre-record preview. Mutating the
+  // existing MediaStream's tracks (rather than replacing previewStream with
+  // a new object) is deliberate — the <video> element already watching it
+  // picks up add/removeTrack automatically, no extra plumbing needed. ---
+  useEffect(() => {
+    if (phase !== "idle" || !previewStreamRef.current) return;
+    let cancelled = false;
+
+    async function swap() {
+      const stream = previewStreamRef.current;
+      if (!stream) return;
+      try {
+        if (!cameraOff && selectedCameraId && selectedCameraId !== appliedCameraIdRef.current) {
+          const newCam = await getCameraStream(selectedCameraId);
+          if (cancelled) {
+            stopStream(newCam);
+            return;
+          }
+          for (const track of stream.getVideoTracks()) {
+            stream.removeTrack(track);
+            track.stop();
+          }
+          for (const track of newCam.getVideoTracks()) stream.addTrack(track);
+          appliedCameraIdRef.current = selectedCameraId;
+        }
+
+        if (selectedMicId && selectedMicId !== appliedMicIdRef.current) {
+          const newMic = await getMicStream(selectedMicId);
+          if (cancelled) {
+            stopStream(newMic);
+            return;
+          }
+          for (const track of stream.getAudioTracks()) {
+            stream.removeTrack(track);
+            track.stop();
+          }
+          for (const track of newMic.getAudioTracks()) stream.addTrack(track);
+          appliedMicIdRef.current = selectedMicId;
+          startMicMeter(newMic);
+        }
+      } catch (err) {
+        if (!cancelled) setError(friendlyErrorMessage(err));
+      }
+    }
+
+    swap();
+    return () => {
+      cancelled = true;
+    };
+    // startMicMeter is a plain function recreated every render, not a
+    // dependency — adding it would re-run this effect (and re-swap devices)
+    // on every render instead of only when the selection actually changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCameraId, selectedMicId, cameraOff, phase]);
 
   function startMicMeter(micStream: MediaStream) {
     stopMicMeter();
@@ -300,6 +399,16 @@ export function useRecorder(projectId: string) {
 
       const camera = cameraOff ? null : await getCameraStream(selectedCameraId ?? undefined);
       const mic = await getMicStream(selectedMicId ?? undefined);
+
+      // The pre-record preview was holding its own camera/mic tracks this
+      // whole time — start() just grabbed fresh ones for the actual
+      // recording. Release the preview's now-redundant tracks right away
+      // instead of leaving two live captures of the same device open for
+      // the entire recording (no effect cleanup below fires for this,
+      // since phase changing to "recording" isn't one of its dependencies).
+      stopStream(previewStreamRef.current);
+      previewStreamRef.current = null;
+      setPreviewStream(null);
       stopMicMeter();
       setLiveCameraStream(camera);
 
@@ -335,16 +444,26 @@ export function useRecorder(projectId: string) {
     }
   }, [attachTrack, cameraOff, projectId, selectedCameraId, selectedMicId]);
 
-  // Release everything on unmount, however we got there.
+  // Release everything on unmount, however we got there. Reads
+  // previewStreamRef rather than the previewStream variable — this effect's
+  // deps are `[]`, so its closure would otherwise always see the state as it
+  // was on the very first render (null), never the actual live stream.
   useEffect(() => {
     return () => {
-      stopStream(previewStream);
+      stopStream(previewStreamRef.current);
       stopStream(screenStreamRef.current);
       for (const track of tracksRef.current) stopStream(track.stream);
       stopMicMeter();
       if (elapsedTimerRef.current) clearInterval(elapsedTimerRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Re-runs the device-acquisition effect without a page reload — the only
+  // way out of "error" used to be refreshing the whole page, which also
+  // threw away any points/script already set up in this session.
+  const retry = useCallback(() => {
+    setError(null);
+    setRetryToken((n) => n + 1);
   }, []);
 
   return {
@@ -365,5 +484,6 @@ export function useRecorder(projectId: string) {
     elapsedMs,
     start,
     stop,
+    retry,
   };
 }
