@@ -47,6 +47,11 @@ const FEATURES = [
     description:
       "Alongside the full video, get a short reel built from your best-covered points — picked deterministically, no AI call, capped under a minute.",
   },
+  {
+    title: "Start from a template",
+    description:
+      "Founder pitch, job application, team update, demo walkthrough — pick one and the points, script, and time limit are already filled in.",
+  },
 ];
 
 const FAQS: { q: string; a: string }[] = [

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createProject } from "@/app/(app)/projects/new/actions";
 import { AiDraftAssistant } from "./ai-draft-assistant";
+import { ProjectTemplates } from "./project-templates";
 import type { ProjectDraft } from "@/lib/ai/draft-project";
 
 export function NewProjectForm() {
@@ -23,6 +24,7 @@ export function NewProjectForm() {
 
   return (
     <form action={createProject} className="flex flex-col gap-6">
+      <ProjectTemplates onPick={applyDraft} />
       <AiDraftAssistant onDraft={applyDraft} />
 
       <label className="flex flex-col gap-1.5 text-sm">
